@@ -368,7 +368,7 @@
   </div>
 
   <details class="card" open>
-    <summary class="card-title">손패 인식 <span class="n" id="modelStatus">사진인식 준비중</span></summary>
+    <summary class="card-title">손패 인식 <span class="n" id="modelStatus">사진인식 모듈 로딩중</span></summary>
     <div class="btn-row">
       <button class="btn btn-primary" id="btnCamera">📷 카메라로 촬영</button>
       <button class="btn btn-ghost" id="btnUpload">사진 업로드</button>
@@ -2584,7 +2584,7 @@ function classLabelToCode(label){
 let modelState = 'preparing', modelError = '';
 function setModelStatus(kind, detail){
   modelState = kind;
-  const labels = { preparing:'사진인식 준비중', ready:'사진인식 준비 완료', failed:'사진인식 불가능' };
+  const labels = { preparing:'사진인식 모듈 로딩중', ready:'사진인식 준비 완료', failed:'사진인식 불가능' };
   modelStatusEl.textContent = labels[kind];
   modelStatusEl.className = 'n ' + (kind==='ready' ? 'ok' : kind==='failed' ? 'bad' : '');
   modelStatusEl.title = detail || '';
