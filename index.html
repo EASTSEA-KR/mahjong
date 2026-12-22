@@ -278,6 +278,20 @@
   .about-tool li{margin:4px 0;}
   .about-tool b{color:var(--text);}
 </style>
+<!-- seo:start -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EASTSEA 웹 도구 모음">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="마작 손패 분석 및 점수 계산기 - 샹텐·대기패·버릴 패 추천 | EASTSEA 웹 도구">
+<meta property="og:description" content="마작 손패를 사진으로 찍거나 직접 골라 샹텐수, 대기패, 유효패, 버릴 패 추천, 노릴 역, 화료 점수를 계산하는 무료 리치 마작 보조 도구. 3인/4인 룰 지원.">
+<meta property="og:url" content="https://eastsea-kr.github.io/mahjong/">
+<meta property="og:image" content="https://eastsea-kr.github.io/assets/og/mahjong.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://eastsea-kr.github.io/assets/og/mahjong.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "마작 손패 분석기", "url": "https://eastsea-kr.github.io/mahjong/", "description": "마작 손패를 사진으로 찍거나 직접 골라 샹텐수, 대기패, 유효패, 버릴 패 추천, 노릴 역, 화료 점수를 계산하는 무료 리치 마작 보조 도구. 3인/4인 룰 지원.", "applicationCategory": "GameApplication", "operatingSystem": "웹 브라우저 (Windows, macOS, Android, iOS)", "browserRequirements": "JavaScript 필요", "inLanguage": "ko", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "image": "https://eastsea-kr.github.io/assets/og/mahjong.jpg", "publisher": {"@type": "Organization", "name": "EASTSEA", "url": "https://eastsea-kr.github.io/"}}</script>
+<!-- seo:end -->
 </head>
 <body>
 
@@ -542,7 +556,7 @@
       <li>샹텐, 유효패, 대기 같은 용어는 결과 화면의 "용어가 어려우면 눌러보세요"에서 바로 설명을 볼 수 있습니다.</li>
       <li>사진 없이 연습하려면 맨 아래 테스트 모드에서 텐파이 손패나 완성 손패를 만들어 볼 수 있습니다.</li>
     </ul>
-    <p>마작 규칙, 역, 점수 계산은 <a href="https://eastsea-kr.github.io/guides/#mahjong" style="color:var(--gold-bright);">마작 가이드</a>에 더 자세히 정리해 두었습니다. 다른 도구는 <a href="https://eastsea-kr.github.io/" style="color:var(--gold-bright);">EASTSEA 웹 도구 모음</a>에서 볼 수 있습니다.</p>
+    <p>마작 규칙, 역, 점수 계산은 <a href="https://eastsea-kr.github.io/guides/mahjong/" style="color:var(--gold-bright);">마작 가이드</a>에 더 자세히 정리해 두었습니다. 다른 도구는 <a href="https://eastsea-kr.github.io/" style="color:var(--gold-bright);">EASTSEA 웹 도구 모음</a>에서 볼 수 있습니다.</p>
   </section>
 
     <footer>
@@ -1009,6 +1023,8 @@ function computeYaku(hand, ctx){
         if(windNum===ctx.roundWind) sList.push({name:`역패 (장풍 ${HONOR_NAMES[windNum-1]})`, han:1});
         if(windNum===ctx.seatWind) sList.push({name:`역패 (자풍 ${HONOR_NAMES[windNum-1]})`, han:1});
       });
+      // 소삼원: 삼원패 삼각 2개 + 삼원패 머리 (삼각 두 개의 역패 2판은 따로 붙어요)
+      if(dragonTriplets===2 && pair.tile>=31) sList.push({name:'소삼원', han:2});
 
       // 핀후
       if(ctx.closed && allRuns && !pairIsYakuhai(pair.tile, ctx)){
@@ -3168,6 +3184,9 @@ const PRESETS = [
   { id:'daisangen', name:'대삼원 완성 (14장, 역만)',
     note:'삼원패 삼각 3개예요. 화료 패는 3만으로 골라져 있고, 역만 점수가 나와요.',
     sc:{ hand:['z5','z5','z5','z6','z6','z6','z7','z7','z7','m1','m2','m3','p9','p9'], winTile:'m3' } },
+  { id:'shousangen', name:'소삼원 완성 (14장)',
+    note:'백·발 삼각 2개 + 중 머리예요. 소삼원 2판 + 역패(백)·역패(발) 2판 + 찬타 2판 + 혼일색 3판, 합계 9판(배만)이 나오는지 확인해보세요.',
+    sc:{ hand:['z5','z5','z5','z6','z6','z6','z7','z7','m1','m2','m3','m7','m8','m9'], winTile:'m3' } },
   { id:'windpair', name:'바람 머리 (동 머리 + 판바람 동 + 자리 동)',
     note:'머리가 장풍이면서 자풍이라 4부가 붙고(20+10+4=34 → 40부), 역패 머리라서 핑후는 안 붙어요. 리치가 켜져 있어서 리치 1판만 성립해요 — 리치를 끄면 역이 없어서 화료할 수 없다는 안내가 나와요.',
     sc:{ hand:['m2','m3','m4','p4','p5','p6','s3','s4','s5','s6','s7','s8','z1','z1'], winTile:'m4', roundWind:1, seatWind:1, isDealer:true, riichi:true } },
