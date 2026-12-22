@@ -118,7 +118,7 @@ table.st td.na{color:var(--faint)}
 .status{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin-bottom:10px}
 .status b{font-family:'Noto Serif KR',serif;font-size:18px;color:var(--gold2)}
 .form{border-top:1px solid var(--line2);margin-top:12px;padding-top:12px}
-.log{font-size:12.5px;color:var(--dim);line-height:1.7;max-height:220px;overflow:auto}
+.log{font-size:12.5px;color:var(--dim);line-height:1.7;max-height:calc(100dvh - 140px);min-height:80px;overflow:auto}
 select.sel{background:#0d1712;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;font:14px 'Noto Sans KR';width:100%}
 details.rules summary{cursor:pointer;color:var(--gold2);font-family:'Noto Serif KR',serif;font-size:15px;list-style:none}
 details.rules summary::before{content:'⚙ ';}
@@ -126,7 +126,8 @@ details.rules summary::before{content:'⚙ ';}
 .sw small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
 .sw input{width:20px;height:20px;accent-color:var(--gold)}
 .about{font-size:13px;color:var(--dim);line-height:1.7}
-.about h2{color:var(--gold2)}
+.about summary{color:var(--gold2);font-family:'Noto Serif KR',serif;font-size:15.5px;cursor:pointer}
+.about[open] summary{margin-bottom:8px}
 footer{color:var(--faint);font-size:12px;text-align:center;margin:20px 0 0;line-height:1.7}
 .hide{display:none!important}
 @media (min-width:560px){:root{--tw:34px}.players{grid-template-columns:repeat(4,1fr)}}
@@ -273,11 +274,11 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin:20px 0 0;line-
   </div>
 </section>
 
-<section class="card about">
-  <h2>이 도구에 대해</h2>
+<details class="card about">
+  <summary>이 도구에 대해</summary>
   <p>리치 마작의 점수 계산을 돕는 무료 도구예요. <b>빠른 계산</b>은 판과 부를 이미 알 때, <b>손패로 계산</b>은 손패를 골라 역과 부수까지 자동으로 셀 때, <b>점수표</b>는 판·부별 점수를 한눈에 볼 때, <b>점수판</b>은 실제로 대국하면서 네 사람의 점수를 기록할 때 써요. 점수판 기록은 이 브라우저에만 저장돼요.</p>
   <p>점수 계산 방법은 <a href="https://eastsea-kr.github.io/guides/mahjong/scoring.html">판과 부로 점수 계산하기</a>, 역 목록은 <a href="https://eastsea-kr.github.io/guides/mahjong/yaku.html">리치 마작 역 정리</a>에 있어요. 손패 사진으로 분석하려면 <a href="https://eastsea-kr.github.io/mahjong/">마작 손패 분석기</a>를 써 보세요.</p>
-</section>
+</details>
 <footer>
   <a href="https://eastsea-kr.github.io/">EASTSEA 웹 도구 모음</a> · <a href="https://eastsea-kr.github.io/guides/mahjong/">마작 가이드</a> · <a href="https://eastsea-kr.github.io/privacy.html">개인정보처리방침</a><br>
   학습·참고용 도구이며 실제 금전이 오가는 게임에 쓰지 마세요.
