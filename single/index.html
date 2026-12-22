@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마작 싱글 모드 - 봇과 1:3 리치 마작, 학습 모드 해설 | EASTSEA 웹 도구</title>
+<meta name="description" content="혼자서 봇 3명과 리치 마작을 치는 무료 웹 게임. 학습 모드를 켜면 버릴 패 추천, 유효패, 대기, 리치 판단, 상대 리치에 대한 안전패를 해설해 줘요. 적도라·동풍전·반장전 선택, 모바일 지원.">
+<link rel="canonical" href="https://eastsea-kr.github.io/mahjong/single/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5233953138321118"
+     crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12201a; --panel:#1c2e25; --panel2:#22392d; --line:rgba(199,154,70,.28); --line2:rgba(199,154,70,.14);
+  --gold:#c99a46; --gold2:#e0b968; --red:#c0392b; --red2:#d9573f; --text:#ece5d6; --dim:#9fb1a3; --faint:#6c8074; --ok:#5fbf7f;
+  --rw:20px; --hw:min(40px,calc((min(100vw,640px) - 20px - 8px - 39px)/14)); --crow:34px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 8px);min-height:100dvh}
+a{color:var(--gold2)}
+html,body{height:100%;overflow:hidden}
+.app{max-width:640px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:8px 10px 0}
+.board{flex:none}
+.logwrap{flex:1 1 auto;min-height:56px;display:flex;flex-direction:column;margin:4px 0}
+.lgh{font-size:12.5px;color:var(--gold2);margin:0 0 3px}
+#coach{flex:none}
+#coach:empty{display:none}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{font-family:'Noto Serif KR',serif;font-size:18px;margin:0;flex:1}
+.ib{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:6px 10px;font:500 13px 'Noto Sans KR';cursor:pointer}
+.ib.on{background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0 2px;font-size:13px;color:var(--dim)}
+.info b{font-family:'Noto Serif KR',serif;color:var(--gold2);font-size:16px}
+.info .dora{display:flex;align-items:center;gap:4px}
+.seat{background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:5px 9px;margin:4px 0}
+.seat.turn{border-color:var(--gold)}
+.seat-h{display:flex;align-items:center;gap:5px;font-size:12.5px;min-width:0}
+.seat-h .w{font-family:'Noto Serif KR',serif;color:var(--gold2);font-weight:700}
+.seat-h .sc{margin-left:auto;font-weight:700;font-size:12.5px}
+.seat-h .rch{background:var(--red);color:#fff;font-size:11px;padding:1px 6px;border-radius:999px}
+.seat-h .dl{background:var(--gold);color:#1b160c;font-size:11px;padding:1px 6px;border-radius:999px;font-weight:700}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.seats .seat{margin:0;min-width:0}
+.river{display:grid;grid-template-columns:repeat(6,var(--hw));gap:2px;margin-top:4px;min-height:calc(var(--hw) * 1.34)}
+.river .tl{width:var(--hw)}
+.seat-h .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.river .tl.tg{opacity:.72}
+.river .tl.rd{transform:rotate(-90deg) scale(.75)}
+.river .tl.called{opacity:.3}
+.river .tl.last{outline:2px solid var(--gold2);outline-offset:1px;border-radius:3px}
+.oh{display:flex;gap:1px;margin-top:6px}
+.oh .tl{width:calc(var(--rw)*.8)}
+.tl{display:inline-block;aspect-ratio:3/4;flex:0 0 auto;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.35))}
+.tl svg{display:block;width:100%;height:100%}
+.tl.safe::after{content:'';position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ok)}
+.tl.danger::after{content:'';position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--red2)}
+.tl.rec{box-shadow:0 0 0 2px var(--gold2);border-radius:4px}
+/* 내 손패 */
+.me{flex:none;background:rgba(22,38,30,.98);border-top:1px solid var(--line);margin:0 -10px;padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.acts{display:flex;gap:6px;flex-wrap:wrap;min-height:36px;align-items:center;margin-bottom:4px}
+.acts button{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font:700 14px 'Noto Sans KR';cursor:pointer}
+.acts button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.acts button.gold{background:var(--gold);border-color:var(--gold);color:#1b160c}
+.acts .msg{font-size:12.5px;color:var(--dim);flex:1;min-width:120px;line-height:1.4}
+.hand{display:flex;gap:2px;align-items:flex-end;justify-content:center}
+.hand .tl{width:var(--hw);cursor:pointer;transition:transform .08s}
+.hand .tl.sel{transform:translateY(-10px)}
+.hand .gap{width:8px}
+.hand .tl.dis{filter:brightness(.55)}
+.mestat{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:6px}
+/* 코치 */
+.coach{background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:6px 10px;margin:0 0 4px;font-size:13px;line-height:1.5;height:calc(var(--crow)*4 + 30px);overflow-y:auto}
+.coach h3{margin:0 0 2px;font-family:'Noto Serif KR',serif;font-size:13.5px;color:var(--gold2)}
+.coach .row{display:flex;align-items:center;gap:8px;min-height:var(--crow);padding:2px 0;border-top:1px solid var(--line2)}
+.coach .row:first-of-type{border-top:0}
+.coach .row .tl{width:24px}
+.coach .tag{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--line)}
+.coach .tag.s{color:var(--ok);border-color:var(--ok)} .coach .tag.d{color:var(--red2);border-color:var(--red2)}
+.coach .tip{color:var(--dim);font-size:12.5px}
+.log{flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--dim);line-height:1.65;min-height:0;overflow:auto}
+.log b{color:var(--text)} .log .c{color:var(--gold2)}
+/* 모달 */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 0 0;width:100%;max-width:640px;max-height:90dvh;overflow:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{font-family:'Noto Serif KR',serif;font-size:18px;margin:0 0 10px;color:var(--gold2)}
+.sheet .lbl{font-size:12.5px;color:var(--dim);margin:12px 0 6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;padding:9px 4px;border:0;background:transparent;color:var(--dim);font:500 13.5px 'Noto Sans KR';cursor:pointer}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--panel2);color:var(--gold2);font-weight:700;box-shadow:inset 0 -2px 0 var(--gold)}
+.big{width:100%;padding:12px;border-radius:10px;border:0;background:var(--gold);color:#1b160c;font:700 15px 'Noto Sans KR';cursor:pointer;margin-top:14px}
+.rhand{display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;margin:6px 0}
+.rhand .tl{width:24px}
+.rhand .tl.win{outline:2px solid var(--red2);outline-offset:1px;border-radius:3px;margin-left:6px}
+table.kv{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+table.kv td{padding:5px 2px;border-bottom:1px solid var(--line2)}
+table.kv td:last-child{text-align:right;color:var(--gold2);white-space:nowrap}
+.pts{font-family:'Noto Serif KR',serif;font-weight:900;font-size:28px;color:var(--red2)}
+.deltas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:13px}
+.deltas div{background:var(--panel2);border-radius:8px;padding:7px 9px}
+.up{color:var(--ok)} .dn{color:var(--red2)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.sw small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.sw input{width:20px;height:20px;accent-color:var(--gold)}
+.about{flex:none;font-size:13px;color:var(--dim);line-height:1.7;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;margin:0 0 6px;max-height:40dvh;overflow-y:auto}
+.about summary{font-family:'Noto Serif KR',serif;font-size:13.5px;color:var(--gold2);cursor:pointer}
+.about[open] summary{margin-bottom:6px}
+.hide{display:none!important}
+@media (min-width:600px){:root{--rw:24px}}
+@media (min-height:900px){:root{--rw:24px}}
+</style>
+<!-- seo:start -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EASTSEA 웹 도구 모음">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="마작 싱글 모드 - 봇과 1:3 리치 마작, 학습 모드 해설 | EASTSEA 웹 도구">
+<meta property="og:description" content="혼자서 봇 3명과 리치 마작을 치는 무료 웹 게임. 학습 모드를 켜면 버릴 패 추천, 유효패, 대기, 리치 판단, 상대 리치에 대한 안전패를 해설해 줘요. 적도라·동풍전·반장전 선택, 모바일 지원.">
+<meta property="og:url" content="https://eastsea-kr.github.io/mahjong/single/">
+<meta property="og:image" content="https://eastsea-kr.github.io/assets/og/mahjong-single.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://eastsea-kr.github.io/assets/og/mahjong-single.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "마작 싱글 모드", "url": "https://eastsea-kr.github.io/mahjong/single/", "description": "혼자서 봇 3명과 리치 마작을 치는 무료 웹 게임. 학습 모드를 켜면 버릴 패 추천, 유효패, 대기, 리치 판단, 상대 리치에 대한 안전패를 해설해 줘요. 적도라·동풍전·반장전 선택, 모바일 지원.", "applicationCategory": "GameApplication", "operatingSystem": "웹 브라우저 (Windows, macOS, Android, iOS)", "browserRequirements": "JavaScript 필요", "inLanguage": "ko", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "image": "https://eastsea-kr.github.io/assets/og/mahjong-single.jpg", "publisher": {"@type": "Organization", "name": "EASTSEA", "url": "https://eastsea-kr.github.io/"}}</script>
+<!-- seo:end -->
+</head>
+<body>
+<div class="app">
+  <section class="board">
+    <div class="top">
+      <h1>마작 싱글 모드</h1>
+      <button class="ib" id="learnBtn">학습 모드</button>
+      <button class="ib" id="setBtn">⚙</button>
+    </div>
+    <div class="info" id="info"></div>
+    <div class="seats" id="seats"></div>
+  </section>
+  <section class="logwrap"><div class="lgh">중계 · 해설</div><div class="log" id="log"></div></section>
+  <section id="coach"></section>
+  <details class="about">
+    <summary>이 게임에 대해</summary>
+    <p>봇 3명과 리치 마작을 치는 연습용 게임이에요. <b>학습 모드</b>를 켜면 내 차례마다 버릴 패 추천과 그 이유(텐파이까지 남은 단계, 유효패 장수), 리치를 걸지, 상대가 리치했을 때 어떤 패가 안전한지를 알려 줘요. 규칙은 작혼 기준(쿠이탕 인정, 적도라 선택)이에요.</p>
+    <p>지금은 1단계라 치·퐁·깡(울음) 없이 진행해요. 울음 판단, 더 자세한 수비 해설은 다음 단계에서 추가할 예정이에요. 역과 점수는 <a href="https://eastsea-kr.github.io/guides/mahjong/yaku.html">역 정리</a>, <a href="https://eastsea-kr.github.io/guides/mahjong/scoring.html">점수 계산</a>, 샹텐과 유효패는 <a href="https://eastsea-kr.github.io/guides/mahjong/shanten.html">샹텐 가이드</a>를 참고하세요.</p>
+    <p style="font-size:12px;color:var(--faint)">학습·오락용이며 실제 금전이 오가는 게임에 쓰지 마세요. · <a href="https://eastsea-kr.github.io/">EASTSEA 웹 도구 모음</a></p>
+  </details>
+  <div class="me">
+    <div class="acts" id="acts"></div>
+    <div class="hand" id="hand"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+// ===== 마작 점수 엔진 (리치 마작) =====
+// 패 번호: 0~8 만수 1~9, 9~17 통수, 18~26 삭수, 27~30 동남서북, 31 백, 32 발, 33 중
+const MJ = (() => {
+  const isHonor = i => i >= 27;
+  const isTerm = i => i < 27 && (i % 9 === 0 || i % 9 === 8);
+  const isTH = i => isHonor(i) || isTerm(i);
+  const suit = i => i >= 27 ? 3 : Math.floor(i / 9);
+  const WIND = ['동', '남', '서', '북'];
+  const HON = ['동', '남', '서', '북', '백', '발', '중'];
+  const SUITN = ['만', '통', '삭'];
+  const name = i => i >= 27 ? HON[i - 27] : (i % 9 + 1) + SUITN[suit(i)];
+  const GREEN = new Set([19, 20, 21, 23, 25, 32]);
+
+  // 손패(멘젠 부분) 카운트를 세트 n개 + 머리 1개로 나누는 모든 방법
+  function decompose(c, n) {
+    const out = [];
+    const seen = new Set();
+    for (let p = 0; p < 34; p++) {
+      if (c[p] < 2) continue;
+      c[p] -= 2;
+      const acc = [];
+      (function rec(start, left) {
+        if (left === 0) {
+          for (let i = 0; i < 34; i++) if (c[i]) return;
+          const key = p + '|' + acc.map(g => g.k + g.t).sort().join(',');
+          if (!seen.has(key)) { seen.add(key); out.push({ pair: p, sets: acc.map(g => ({ ...g })) }); }
+          return;
+        }
+        let i = start;
+        while (i < 34 && !c[i]) i++;
+        if (i >= 34) return;
+        if (c[i] >= 3) { c[i] -= 3; acc.push({ k: 'trip', t: i }); rec(i, left - 1); acc.pop(); c[i] += 3; }
+        if (i < 27 && i % 9 <= 6 && c[i + 1] && c[i + 2]) {
+          c[i]--; c[i + 1]--; c[i + 2]--; acc.push({ k: 'run', t: i }); rec(i, left - 1); acc.pop(); c[i]++; c[i + 1]++; c[i + 2]++;
+        }
+      })(0, n);
+      c[p] += 2;
+    }
+    return out;
+  }
+
+  const KOKUSHI = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
+
+  // input: { hand:[idx...14-3k], red:n(손패 적도라), melds:[{type:'chi'|'pon'|'minkan'|'ankan', t, red}], win: idx,
+  //   tsumo, riichi:0|1|2, ippatsu, rinshan, chankan, last(해저/하저), first(천화/지화), round:1-4, seat:1-4,
+  //   dora, ura, rules:{kuitan, dbl, kazoe, kiriage} }
+  function evaluate(inp) {
+    const R = Object.assign({ kuitan: true, dbl: true, kazoe: true, kiriage: false }, inp.rules || {});
+    const melds = inp.melds || [];
+    const nTiles = inp.hand.length + melds.length * 3;
+    if (nTiles !== 14) return { ok: false, reason: 'count', n: nTiles };
+    if (inp.win == null || !inp.hand.includes(inp.win)) return { ok: false, reason: 'win' };
+    const c = Array(34).fill(0); inp.hand.forEach(i => c[i]++);
+    const full = c.slice();
+    melds.forEach(m => { if (m.type === 'chi') { full[m.t]++; full[m.t + 1]++; full[m.t + 2]++; } else full[m.t] += (m.type === 'pon' ? 3 : 4); });
+    if (full.some(v => v > 4)) return { ok: false, reason: 'over' };
+    const menzen = melds.every(m => m.type === 'ankan');
+    const dealer = inp.seat === 1;
+    const kanCount = melds.filter(m => m.type === 'minkan' || m.type === 'ankan').length;
+    const red = (inp.red || 0) + melds.reduce((a, m) => a + (m.red || 0), 0);
+    const meldGroups = melds.map(m => ({ k: m.type === 'chi' ? 'run' : 'trip', t: m.t, open: m.type !== 'ankan', kan: m.type === 'minkan' || m.type === 'ankan', conc: m.type === 'ankan', meld: true }));
+
+    // 상황역 (구조와 무관)
+    const sit = [];
+    if (inp.riichi === 2 && menzen) sit.push(['더블리치', 2]);
+    else if (inp.riichi === 1 && menzen) sit.push(['리치', 1]);
+    if (inp.riichi && menzen && inp.ippatsu) sit.push(['일발', 1]);
+    if (inp.tsumo && menzen) sit.push(['멘젠쯔모', 1]);
+    if (inp.rinshan && inp.tsumo && kanCount) sit.push(['영상개화', 1]);
+    if (inp.chankan && !inp.tsumo) sit.push(['창깡', 1]);
+    if (inp.last && !inp.rinshan) sit.push([inp.tsumo ? '해저로월' : '하저로어', 1]);
+
+    const yakumanSit = [];
+    if (inp.first && inp.tsumo && menzen && !melds.length) yakumanSit.push([dealer ? '천화' : '지화', 1]);
+
+    const cands = [];
+    const allTH = full.every((v, i) => !v || isTH(i));
+    const allSimple = full.every((v, i) => !v || !isTH(i));
+    const suits = new Set(); let honorN = 0;
+    full.forEach((v, i) => { if (v) { if (i >= 27) honorN += v; else suits.add(suit(i)); } });
+    const chin = suits.size === 1 && honorN === 0, hon = suits.size === 1 && honorN > 0;
+    const tsuu = suits.size === 0;
+    const allGreen = full.every((v, i) => !v || GREEN.has(i));
+
+    function common(list, isChiitoi) {
+      if (allSimple && (menzen || R.kuitan)) list.push(['탄야오', 1]);
+      if (chin) list.push(['청일색', menzen ? 6 : 5]);
+      else if (hon) list.push(['혼일색', menzen ? 3 : 2]);
+      if (allTH && !tsuu) list.push(['혼노두', 2]);
+    }
+
+    // 국사무쌍
+    if (!melds.length && KOKUSHI.every(i => c[i] >= 1) && KOKUSHI.reduce((a, i) => a + c[i], 0) === 14) {
+      const thirteen = c[inp.win] === 2;
+      const ym = [...yakumanSit, [thirteen && R.dbl ? '국사무쌍 13면 대기' : '국사무쌍', thirteen && R.dbl ? 2 : 1]];
+      cands.push(finish({ ym, wait: thirteen ? '13면' : '단기', chiitoi: false, special: true }));
+    }
+    // 치토이츠
+    if (!melds.length && c.filter(v => v === 2).length === 7) {
+      const ym = [...yakumanSit]; if (tsuu) ym.push(['자일색', 1]);
+      const list = [...sit, ['치토이츠', 2]]; common(list, true);
+      cands.push(finish({ ym, list, fu: 25, fuParts: [['치토이츠', 25]], wait: '단기', chiitoi: true }));
+    }
+    // 일반형
+    const decs = decompose(c.slice(), 4 - melds.length);
+    for (const d of decs) {
+      // 화료패가 들어간 자리마다 해석
+      const spots = [];
+      if (d.pair === inp.win) spots.push({ w: 'tanki' });
+      d.sets.forEach((s, si) => {
+        if (s.k === 'trip' && s.t === inp.win) spots.push({ w: 'shanpon', si });
+        if (s.k === 'run' && inp.win >= s.t && inp.win <= s.t + 2) {
+          const pos = inp.win - s.t; let w;
+          if (pos === 1) w = 'kanchan';
+          else if (pos === 0) w = s.t % 9 === 6 ? 'penchan' : 'ryanmen';
+          else w = s.t % 9 === 0 ? 'penchan' : 'ryanmen';
+          spots.push({ w, si });
+        }
+      });
+      const uniq = new Map(); spots.forEach(sp => uniq.set(sp.w + (sp.si ?? ''), sp));
+      for (const sp of uniq.values()) cands.push(standard(d, sp));
+    }
+
+    function standard(d, sp) {
+      const groups = d.sets.map((s, si) => ({ ...s, open: false, kan: false, conc: !(sp.w === 'shanpon' && sp.si === si && !inp.tsumo) })).concat(meldGroups);
+      const pair = d.pair;
+      const runs = groups.filter(g => g.k === 'run'), trips = groups.filter(g => g.k === 'trip');
+      const dragonTrips = trips.filter(g => g.t >= 31).length, windTrips = trips.filter(g => g.t >= 27 && g.t <= 30).length;
+      const concTrips = trips.filter(g => g.conc).length;
+      const ym = [...yakumanSit];
+      if (dragonTrips === 3) ym.push(['대삼원', 1]);
+      if (windTrips === 4) ym.push([R.dbl ? '대사희 (2배)' : '대사희', R.dbl ? 2 : 1]);
+      else if (windTrips === 3 && pair >= 27 && pair <= 30) ym.push(['소사희', 1]);
+      if (concTrips === 4) { const t = sp.w === 'tanki' && R.dbl; ym.push([t ? '사암각 단기' : '사암각', t ? 2 : 1]); }
+      if (tsuu) ym.push(['자일색', 1]);
+      if (allGreen) ym.push(['녹일색', 1]);
+      if (full.every((v, i) => !v || isTerm(i))) ym.push(['청노두', 1]);
+      if (kanCount === 4) ym.push(['사깡즈', 1]);
+      if (chin && menzen && !melds.length) {
+        const b = suit(pair) * 9, need = [3, 1, 1, 1, 1, 1, 1, 1, 3];
+        let ok = true, extra = -1;
+        for (let r = 0; r < 9; r++) { const v = c[b + r]; if (v < need[r]) ok = false; else if (v > need[r]) extra = r; }
+        if (ok) { const pure = extra === inp.win - b; ym.push([pure && R.dbl ? '순정 구련보등' : '구련보등', pure && R.dbl ? 2 : 1]); if (pure) sp = Object.assign({}, sp, { w: 'nine' }); }
+      }
+      const list = [...sit];
+      // 역패
+      trips.forEach(g => {
+        if (g.t >= 31) list.push(['역패 ' + HON[g.t - 27], 1]);
+        else if (g.t >= 27) {
+          const w = g.t - 26;
+          if (w === inp.round) list.push(['역패 장풍 ' + WIND[w - 1], 1]);
+          if (w === inp.seat) list.push(['역패 자풍 ' + WIND[w - 1], 1]);
+        }
+      });
+      const pairYaku = pair >= 31 || (pair >= 27 && (pair - 26 === inp.round || pair - 26 === inp.seat));
+      const pinfu = menzen && runs.length === 4 && !pairYaku && sp.w === 'ryanmen';
+      if (pinfu) list.push(['핀후', 1]);
+      if (menzen) {
+        const m = {}; runs.forEach(g => m[g.t] = (m[g.t] || 0) + 1);
+        const peko = Object.values(m).reduce((a, v) => a + Math.floor(v / 2), 0);
+        if (peko === 2) list.push(['량페코', 3]); else if (peko === 1) list.push(['이페이코', 1]);
+      }
+      for (let n = 0; n < 7; n++) if ([0, 9, 18].every(b => runs.some(g => g.t === b + n))) { list.push(['삼색동순', menzen ? 2 : 1]); break; }
+      for (const b of [0, 9, 18]) if ([0, 3, 6].every(o => runs.some(g => g.t === b + o))) list.push(['일기통관', menzen ? 2 : 1]);
+      const tGroup = g => g.k === 'trip' ? isTH(g.t) : (g.t % 9 === 0 || g.t % 9 === 6);
+      if (!allTH && runs.length && groups.every(tGroup) && isTH(pair)) {
+        if (groups.every(g => g.k === 'run' || !isHonor(g.t)) && !isHonor(pair)) list.push(['준찬타', menzen ? 3 : 2]);
+        else list.push(['찬타', menzen ? 2 : 1]);
+      }
+      if (trips.length === 4) list.push(['토이토이', 2]);
+      if (concTrips === 3) list.push(['삼암각', 2]);
+      for (let n = 0; n < 9; n++) if ([0, 9, 18].every(b => trips.some(g => g.t === b + n))) { list.push(['삼색동각', 2]); break; }
+      if (kanCount === 3) list.push(['삼깡즈', 2]);
+      if (dragonTrips === 2 && pair >= 31) list.push(['소삼원', 2]);
+      common(list, false);
+
+      // 부수
+      const fuParts = [['기본', 20]];
+      let fu = 20;
+      if (menzen && !inp.tsumo) { fu += 10; fuParts.push(['멘젠 론', 10]); }
+      if (inp.tsumo && !pinfu) { fu += 2; fuParts.push(['쯔모', 2]); }
+      groups.forEach(g => {
+        if (g.k !== 'trip') return;
+        let v = isTH(g.t) ? 4 : 2; if (g.conc) v *= 2; if (g.kan) v *= 4;
+        const label = (g.kan ? (g.conc ? '안깡 ' : '명깡 ') : (g.conc ? '암각 ' : '명각 ')) + name(g.t);
+        fu += v; fuParts.push([label, v]);
+      });
+      if (pair >= 31) { fu += 2; fuParts.push(['머리 ' + name(pair), 2]); }
+      else if (pair >= 27) {
+        if (pair - 26 === inp.round) { fu += 2; fuParts.push(['머리 장풍', 2]); }
+        if (pair - 26 === inp.seat) { fu += 2; fuParts.push(['머리 자풍', 2]); }
+      }
+      const WN = { tanki: '단기', kanchan: '간짱', penchan: '변짱', shanpon: '샤보', ryanmen: '양면', nine: '9면' };
+      if (sp.w === 'tanki' || sp.w === 'kanchan' || sp.w === 'penchan') { fu += 2; fuParts.push([WN[sp.w] + ' 대기', 2]); }
+      if (!menzen && fu === 20) { fu = 30; fuParts.push(['울고 부수 없음 → 30부', 10]); }
+      const raw = fu;
+      fu = pinfu && inp.tsumo ? 20 : Math.ceil(fu / 10) * 10;
+      return finish({ ym, list, fu, rawFu: raw, fuParts, wait: WN[sp.w], chiitoi: false, decomp: { pair, groups } });
+    }
+
+    function finish(o) {
+      o.ym = o.ym || []; o.list = o.list || [];
+      const ymMult = o.ym.reduce((a, y) => a + y[1], 0);
+      let yaku, han;
+      if (ymMult) { yaku = o.ym.map(y => [y[0], '역만' + (y[1] > 1 ? ' ×' + y[1] : '')]); han = 0; }
+      else {
+        yaku = o.list.slice(); han = yaku.reduce((a, y) => a + y[1], 0);
+        if (han > 0) {
+          if (inp.dora) yaku.push(['도라', inp.dora]);
+          if (red) yaku.push(['적도라', red]);
+          if (inp.ura && inp.riichi && menzen) yaku.push(['뒷도라', inp.ura]);
+          han = yaku.reduce((a, y) => a + y[1], 0);
+        }
+      }
+      const noYaku = !ymMult && o.list.length === 0;
+      const sc = noYaku ? null : score({ han, fu: o.fu || 30, ym: ymMult, dealer, tsumo: !!inp.tsumo, players: inp.players || 4, honba: inp.honba || 0, kyotaku: inp.kyotaku || 0, rules: R });
+      return Object.assign(o, { yaku, han, ymMult, noYaku, score: sc, menzen });
+    }
+
+    if (!cands.length) return { ok: false, reason: 'shape' };
+    cands.sort((a, b) => (b.score ? b.score.total : -1) - (a.score ? a.score.total : -1) || b.han - a.han || (b.fu || 0) - (a.fu || 0));
+    const best = cands[0];
+    return Object.assign({ ok: true, dealer }, best);
+  }
+
+  const c100 = x => Math.ceil(x / 100) * 100;
+  // 판·부로 점수 계산
+  function score({ han, fu, ym, dealer, tsumo, players = 4, honba = 0, kyotaku = 0, rules = {} }) {
+    const R = Object.assign({ kazoe: true, kiriage: false }, rules);
+    let basic, label = '', calc = null;
+    if (ym) { basic = 8000 * ym; label = ym > 1 ? `${ym}배 역만` : '역만'; }
+    else if (han >= 13 && R.kazoe) { basic = 8000; label = '헤아림 역만'; }
+    else if (han >= 11) { basic = 6000; label = '삼배만'; }
+    else if (han >= 8) { basic = 4000; label = '배만'; }
+    else if (han >= 6) { basic = 3000; label = '하네만'; }
+    else if (han >= 5) { basic = 2000; label = '만관'; }
+    else {
+      basic = fu * Math.pow(2, han + 2); calc = basic;
+      if (basic > 2000 || (R.kiriage && ((han === 4 && fu === 30) || (han === 3 && fu === 60)))) { basic = 2000; label = '만관'; }
+    }
+    const pay = [];
+    let total;
+    if (!tsumo) {
+      const p = c100(basic * (dealer ? 6 : 4)) + honba * 300;
+      pay.push({ who: '방총자', amt: p }); total = p;
+    } else if (dealer) {
+      const e = c100(basic * 2) + honba * 100;
+      for (let k = 0; k < players - 1; k++) pay.push({ who: `자 ${players > 2 ? k + 1 : ''}`.trim(), amt: e });
+      total = e * (players - 1);
+    } else {
+      const d = c100(basic * 2) + honba * 100, o = c100(basic) + honba * 100;
+      pay.push({ who: '오야', amt: d });
+      for (let k = 0; k < players - 2; k++) pay.push({ who: players - 2 > 1 ? `자 ${k + 1}` : '자', amt: o });
+      total = d + o * (players - 2);
+    }
+    return { basic, calc, label, pay, total, withSticks: total + kyotaku * 1000, kyotaku, honba, dealer, tsumo, han, fu, ym };
+  }
+
+  return { evaluate, score, name, isTH, isHonor, suit, HON };
+})();
+
+// 샹텐 계산 (멘젠 손패, 울음 세트 수 k)
+const SH = (() => {
+  let best, c;
+  function scan(i, m, t, p, k) {
+    while (i < 34 && !c[i]) i++;
+    if (i >= 34) {
+      const mm = m + k, tt = Math.min(t, 4 - mm);
+      const s = 8 - 2 * mm - tt - p;
+      if (s < best) best = s;
+      return;
+    }
+    // 가지치기: 남은 패로 얻을 수 있는 최대 개선을 대략 계산
+    if (c[i] >= 3) { c[i] -= 3; scan(i, m + 1, t, p, k); c[i] += 3; }
+    const sx = i < 27, r = i % 9;
+    if (sx && r <= 6 && c[i + 1] && c[i + 2]) { c[i]--; c[i + 1]--; c[i + 2]--; scan(i, m + 1, t, p, k); c[i]++; c[i + 1]++; c[i + 2]++; }
+    if (c[i] >= 2) {
+      c[i] -= 2;
+      if (!p) scan(i, m, t, 1, k);
+      if (m + k + t < 4) scan(i, m, t + 1, p, k);
+      c[i] += 2;
+    }
+    if (m + k + t < 4) {
+      if (sx && r <= 7 && c[i + 1]) { c[i]--; c[i + 1]--; scan(i, m, t + 1, p, k); c[i]++; c[i + 1]++; }
+      if (sx && r <= 6 && c[i + 2]) { c[i]--; c[i + 2]--; scan(i, m, t + 1, p, k); c[i]++; c[i + 2]++; }
+    }
+    c[i]--; scan(i + 1, m, t, p, k); c[i]++;
+  }
+  function regular(cnt, k = 0) { c = cnt; best = 8 - 2 * k; scan(0, 0, 0, 0, k); return best; }
+  function chiitoi(cnt) { let pr = 0, kinds = 0; for (let i = 0; i < 34; i++) if (cnt[i]) { kinds++; if (cnt[i] >= 2) pr++; } return 6 - pr + Math.max(0, 7 - kinds); }
+  const KO = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
+  function kokushi(cnt) { let kinds = 0, pr = 0; for (const i of KO) if (cnt[i]) { kinds++; if (cnt[i] >= 2) pr = 1; } return 13 - kinds - pr; }
+  function shanten(cnt, k = 0) { let s = regular(cnt, k); if (k === 0) { s = Math.min(s, chiitoi(cnt), kokushi(cnt)); } return s; }
+  return { shanten, regular, chiitoi, kokushi };
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('ko-KR');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+/* ---------- 패 그림 (SVG) ---------- */
+const COL = { b: '#1d4e9e', g: '#1f7a3d', r: '#c0392b', k: '#1f1b14' };
+const NUMH = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const svgCache = {};
+function tileSVG(i, red) {
+  const key = i + (red ? 'r' : '');
+  if (svgCache[key]) return svgCache[key];
+  let body = '';
+  const s = i >= 27 ? 3 : Math.floor(i / 9), n = i % 9 + 1;
+  const circ = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="#f8f2e4"/><circle cx="${x}" cy="${y}" r="${r * .3}" fill="${c}"/>`;
+  const stick = (x, y, h, c) => `<rect x="${x - 1.7}" y="${y - h / 2}" width="3.4" height="${h}" rx="1.7" fill="${c}"/><rect x="${x - 2.2}" y="${y - .6}" width="4.4" height="1.2" rx=".6" fill="${c}"/>`;
+  if (s === 1) {
+    const B = COL.b, G = COL.g, Rd = COL.r;
+    const L = {
+      1: [[15, 20, 9, Rd]], 2: [[15, 12, 5.2, G], [15, 28, 5.2, B]], 3: [[8, 10, 4.6, B], [15, 20, 4.6, Rd], [22, 30, 4.6, G]],
+      4: [[9.5, 12.5, 4.8, B], [20.5, 12.5, 4.8, G], [9.5, 27.5, 4.8, G], [20.5, 27.5, 4.8, B]],
+      5: [[9, 11, 4.3, B], [21, 11, 4.3, G], [15, 20, 4.3, Rd], [9, 29, 4.3, G], [21, 29, 4.3, B]],
+      6: [[9.5, 9.5, 4.2, G], [20.5, 9.5, 4.2, G], [9.5, 20.5, 4.2, Rd], [20.5, 20.5, 4.2, Rd], [9.5, 31, 4.2, Rd], [20.5, 31, 4.2, Rd]],
+      7: [[7.5, 7.5, 3.4, G], [15, 10.5, 3.4, G], [22.5, 13.5, 3.4, G], [9.5, 23, 3.8, Rd], [20.5, 23, 3.8, Rd], [9.5, 32, 3.8, Rd], [20.5, 32, 3.8, Rd]],
+      8: [[9.5, 7.5, 3.6, B], [20.5, 7.5, 3.6, B], [9.5, 15.8, 3.6, B], [20.5, 15.8, 3.6, B], [9.5, 24.2, 3.6, B], [20.5, 24.2, 3.6, B], [9.5, 32.5, 3.6, B], [20.5, 32.5, 3.6, B]],
+      9: [[7.8, 9, 3.5, B], [15, 9, 3.5, B], [22.2, 9, 3.5, B], [7.8, 20, 3.5, Rd], [15, 20, 3.5, Rd], [22.2, 20, 3.5, Rd], [7.8, 31, 3.5, G], [15, 31, 3.5, G], [22.2, 31, 3.5, G]]
+    }[n];
+    body = L.map(([x, y, r, c]) => circ(x, y, r, red ? COL.r : c)).join('');
+    if (n === 1) body = `<circle cx="15" cy="20" r="10" fill="${COL.g}"/>` + circ(15, 20, 8.2, red ? COL.r : COL.r);
+  } else if (s === 2) {
+    const G = COL.g, Rd = COL.r, B = COL.b;
+    const L = {
+      2: [[15, 12, 11, G], [15, 28, 11, B]], 3: [[15, 11.5, 11, G], [9.5, 28.5, 11, G], [20.5, 28.5, 11, G]],
+      4: [[9.5, 12, 11, G], [20.5, 12, 11, B], [9.5, 28, 11, B], [20.5, 28, 11, G]],
+      5: [[8.5, 11.5, 11, G], [21.5, 11.5, 11, B], [15, 20, 11, Rd], [8.5, 28.5, 11, B], [21.5, 28.5, 11, G]],
+      6: [[8, 12, 11, G], [15, 12, 11, G], [22, 12, 11, G], [8, 28, 11, B], [15, 28, 11, B], [22, 28, 11, B]],
+      7: [[15, 8, 8, Rd], [8, 21, 8.5, G], [15, 21, 8.5, G], [22, 21, 8.5, G], [8, 32, 8.5, B], [15, 32, 8.5, B], [22, 32, 8.5, B]],
+      8: [[6.5, 12, 11, G], [12.2, 12, 11, G], [17.8, 12, 11, G], [23.5, 12, 11, G], [6.5, 28, 11, B], [12.2, 28, 11, B], [17.8, 28, 11, B], [23.5, 28, 11, B]],
+      9: [[7.5, 9.5, 8.5, G], [15, 9.5, 8.5, Rd], [22.5, 9.5, 8.5, B], [7.5, 20.5, 8.5, G], [15, 20.5, 8.5, Rd], [22.5, 20.5, 8.5, B], [7.5, 31.5, 8.5, G], [15, 31.5, 8.5, Rd], [22.5, 31.5, 8.5, B]]
+    }[n];
+    if (n === 1) {
+      body = `<ellipse cx="15" cy="23" rx="6" ry="9" fill="${COL.g}"/><circle cx="15" cy="12" r="4.2" fill="${COL.r}"/><circle cx="16.3" cy="11.2" r="1" fill="#f8f2e4"/><path d="M15 31 L11 37 M15 31 L19 37" stroke="${COL.g}" stroke-width="2" stroke-linecap="round"/><path d="M11 21 q4 4 8 0" stroke="${COL.b}" stroke-width="1.6" fill="none"/>`;
+    } else body = L.map(([x, y, h, c]) => stick(x, y, h, red ? COL.r : c)).join('');
+  } else if (s === 0) {
+    const c1 = red ? COL.r : COL.k;
+    body = `<text x="15" y="17.5" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="14" fill="${c1}">${NUMH[n - 1]}</text><text x="15" y="34.5" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="14.5" fill="${COL.r}">萬</text>`;
+  } else {
+    const h = i - 27;
+    if (h === 4) body = `<rect x="7.5" y="9" width="15" height="22" rx="2" fill="none" stroke="${COL.b}" stroke-width="2"/><rect x="10" y="11.5" width="10" height="17" rx="1" fill="none" stroke="${COL.b}" stroke-width="1"/>`;
+    else {
+      const ch = ['東', '南', '西', '北', '', '發', '中'][h], c = h === 5 ? COL.g : h === 6 ? COL.r : COL.k;
+      body = `<text x="15" y="27.5" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="21" fill="${c}">${ch}</text>`;
+    }
+  }
+  const out = `<svg viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="38.8" rx="4" fill="url(#iv)" stroke="rgba(0,0,0,.28)" stroke-width="1"/>${body}</svg>`;
+  return svgCache[key] = out;
+}
+const BACK = `<svg viewBox="0 0 30 40" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="38.8" rx="4" fill="#c98a2c" stroke="rgba(0,0,0,.3)"/><rect x="3" y="3" width="24" height="34" rx="3" fill="#d99a3a"/></svg>`;
+document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="iv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf5e8"/><stop offset="1" stop-color="#e6dbc1"/></linearGradient></defs></svg>');
+function tileEl(i, red, opt = {}) {
+  const d = document.createElement('span');
+  d.className = 'tl' + (opt.cls ? ' ' + opt.cls : '');
+  d.innerHTML = i < 0 ? BACK : tileSVG(i, red);
+  d.title = i < 0 ? '뒷면' : (red ? '적도라 ' : '') + MJ.name(i);
+  d.setAttribute('role', 'button');
+  if (opt.on) d.addEventListener('click', opt.on);
+  return d;
+}
+
+
+
+/* ===== 설정 ===== */
+const CFG = Object.assign({ red: true, len: 'tonpu', learn: true, speed: 'normal' }, LS.get('mjsingle.cfg', {}));
+const saveCfg = () => LS.set('mjsingle.cfg', CFG);
+const delay = () => ({ fast: 250, normal: 600, slow: 1000 })[CFG.speed] || 600;
+const WIND = ['동', '남', '서', '북'];
+const kind = id => id >> 2;
+const isRed = id => CFG.red && (id === 16 || id === 52 || id === 88);
+const tname = id => (isRed(id) ? '적' : '') + MJ.name(kind(id));
+const kname = k => MJ.name(k);
+const nextDora = k => k < 27 ? (k % 9 === 8 ? k - 8 : k + 1) : k < 31 ? (k === 30 ? 27 : k + 1) : (k === 33 ? 31 : k + 1);
+const sortIds = a => a.sort((x, y) => kind(x) - kind(y) || (isRed(y) ? 1 : 0) - (isRed(x) ? 1 : 0) || x - y);
+
+/* ===== 게임 상태 ===== */
+const NAMES = ['나', '하가 봇', '대면 봇', '상가 봇'];
+const POS = ['', '오른쪽', '맞은편', '왼쪽'];
+const STYLE = [null, 'speed', 'value', 'defense'];
+const STYLE_NAME = { speed: '속공형', value: '점수형', defense: '수비형' };
+let G = null;
+function newGame() {
+  G = { scores: [25000, 25000, 25000, 25000], dealer: 0, wind: 0, kyoku: 0, honba: 0, kyotaku: 0, over: false, round: null, id: Date.now() };
+}
+function seatWind(p) { return (p - G.dealer + 4) % 4 + 1; }
+
+function newRound() {
+  const wall = [...Array(136).keys()];
+  for (let i = wall.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wall[i], wall[j]] = [wall[j], wall[i]]; }
+  const dead = wall.splice(wall.length - 14, 14);
+  const R = {
+    wall, dead, doraInd: [dead[4]], uraInd: [dead[9]],
+    players: [0, 1, 2, 3].map(p => ({ hand: [], river: [], riichi: false, riichiDouble: false, ippatsu: false, riichiIdx: -1, furitenTemp: false, furitenRiichi: false, discards: 0 })),
+    turn: G.dealer, discards: 0, last: null, over: false, log: []
+  };
+  for (let r = 0; r < 13; r++) for (let k = 0; k < 4; k++) R.players[(G.dealer + k) % 4].hand.push(R.wall.shift());
+  R.players.forEach(p => sortIds(p.hand));
+  G.round = R;
+}
+
+/* ===== 패 분석 ===== */
+function counts(ids) { const c = Array(34).fill(0); ids.forEach(i => c[kind(i)]++); return c; }
+function visibleCounts(p) {
+  // 플레이어 p가 볼 수 있는 패: 자기 손패 + 모든 버림패 + 도라 표시패
+  const R = G.round, c = Array(34).fill(0);
+  R.players[p].hand.forEach(i => c[kind(i)]++);
+  R.players.forEach(q => q.river.forEach(r => c[kind(r.id)]++));
+  R.doraInd.forEach(i => c[kind(i)]++);
+  return c;
+}
+// 13장 손패의 유효패: 뽑으면 샹텐이 줄어드는 패 종류와 남은 장수
+function ukeire(c13, vis) {
+  const s0 = SH.shanten(c13); const kinds = []; let tiles = 0;
+  for (let k = 0; k < 34; k++) {
+    if (c13[k] >= 4) continue;
+    c13[k]++; const s = SH.shanten(c13); c13[k]--;
+    if (s < s0) { const left = Math.max(0, 4 - vis[k]); kinds.push({ k, left }); tiles += left; }
+  }
+  return { sh: s0, kinds, tiles };
+}
+// 14장 손패에서 버릴 수 있는 패마다 평가
+function evalDiscards(p) {
+  const R = G.round, P = R.players[p], c = counts(P.hand), vis = visibleCounts(p);
+  const seen = new Set(), out = [];
+  for (const id of P.hand) {
+    const k = kind(id); const key = k + (isRed(id) ? 'r' : '');
+    if (seen.has(key)) continue; seen.add(key);
+    c[k]--; const u = ukeire(c, vis); c[k]++;
+    out.push({ id, k, sh: u.sh, eff: u.tiles, kinds: u.kinds, red: isRed(id), value: tileValue(p, k, id) });
+  }
+  out.sort((a, b) => a.sh - b.sh || b.eff - a.eff || a.value - b.value || b.k - a.k);
+  return out;
+}
+// 버리면 아까운 정도 (높을수록 아깝다): 도라, 적도라, 역패, 중앙 숫자
+function tileValue(p, k, id) {
+  const R = G.round; let v = 0;
+  if (R.doraInd.some(d => nextDora(kind(d)) === k)) v += 3;
+  if (isRed(id)) v += 3;
+  if (k >= 31 || (k >= 27 && (k - 26 === G.wind + 1 || k - 26 === seatWind(p)))) v += 1.2;
+  if (k < 27) { const r = k % 9; v += (r === 0 || r === 8) ? 0 : (r === 1 || r === 7) ? .5 : 1; }
+  return v;
+}
+// 대기 패
+function waits(c13) { const w = []; for (let k = 0; k < 34; k++) { if (c13[k] >= 4) continue; c13[k]++; if (SH.shanten(c13) === -1) w.push(k); c13[k]--; } return w; }
+
+/* ===== 화료 판정 ===== */
+function winInput(p, winId, tsumo) {
+  const R = G.round, P = R.players[p];
+  const ids = tsumo ? P.hand.slice() : [...P.hand, winId];
+  const hand = ids.map(kind);
+  const red = ids.filter(isRed).length;
+  const doraKinds = R.doraInd.map(d => nextDora(kind(d)));
+  const dora = hand.reduce((a, k) => a + doraKinds.filter(x => x === k).length, 0);
+  const ura = P.riichi ? hand.reduce((a, k) => a + R.uraInd.map(d => nextDora(kind(d))).filter(x => x === k).length, 0) : 0;
+  return {
+    hand, red, melds: [], win: kind(winId), tsumo, riichi: P.riichi ? (P.riichiDouble ? 2 : 1) : 0, ippatsu: P.riichi && P.ippatsu,
+    last: R.wall.length === 0, first: tsumo && R.discards < 4 && P.discards === 0, round: G.wind + 1, seat: seatWind(p),
+    dora, ura, players: 4, honba: G.honba, kyotaku: G.kyotaku, rules: { kuitan: true, dbl: true, kazoe: true }
+  };
+}
+function tryWin(p, winId, tsumo) {
+  const r = MJ.evaluate(winInput(p, winId, tsumo));
+  return r.ok && !r.noYaku ? r : null;
+}
+function isFuriten(p) {
+  const R = G.round, P = R.players[p];
+  if (P.furitenTemp || P.furitenRiichi) return true;
+  const c = counts(P.hand); const w = waits(c);
+  return w.some(k => P.river.some(r => kind(r.id) === k));
+}
+
+/* ===== 위험도 (상대 리치 기준, 간단 판정) ===== */
+function safety(p, k) {
+  // 0: 현물(안전), 1: 비교적 안전(스지·보이는 자패), 2: 위험
+  const R = G.round; let worst = -1, why = '';
+  R.players.forEach((q, i) => {
+    if (i === p || !q.riichi) return;
+    let lv = 2, w = '';
+    if (q.river.some(r => kind(r.id) === k)) { lv = 0; w = '현물'; }
+    else if (R.players[p].river.length && false) { }
+    else if (k >= 27) {
+      const seenN = visibleCounts(p)[k];
+      if (seenN >= 3) { lv = 0; w = '남은 장수가 없는 자패'; } else if (seenN >= 2) { lv = 1; w = '2장 이상 보인 자패'; } else { lv = 2; w = '자패'; }
+    } else {
+      const r = k % 9, base = k - r;
+      const sujiOk = (x) => q.river.some(t => kind(t.id) === base + x);
+      let suji = false;
+      if (r === 0) suji = sujiOk(3); else if (r === 8) suji = sujiOk(5);
+      else if (r === 1) suji = sujiOk(4); else if (r === 7) suji = sujiOk(4);
+      else if (r === 2) suji = sujiOk(5); else if (r === 6) suji = sujiOk(3);
+      else suji = sujiOk(r - 3) && sujiOk(r + 3);
+      if (suji) { lv = 1; w = '스지'; } else { lv = 2; w = (r === 0 || r === 8) ? '끝패지만 스지 아님' : '무스지'; }
+    }
+    if (lv > worst) { worst = lv; why = w; }
+  });
+  return worst < 0 ? null : { lv: worst, why };
+}
+
+/* ===== 그리기 ===== */
+function tileFor(id, opt = {}) { return tileEl(id < 0 ? -1 : kind(id), id >= 0 && isRed(id), opt); }
+function renderInfo() {
+  const R = G.round;
+  const di = $('#info'); di.innerHTML = '';
+  di.insertAdjacentHTML('beforeend', `<b>${WIND[G.wind]} ${G.kyoku + 1}국</b><span>${G.honba}본장</span><span>공탁 ${G.kyotaku}</span><span>남은 패 ${R.wall.length}</span>`);
+  const d = document.createElement('span'); d.className = 'dora'; d.textContent = '도라 표시';
+  R.doraInd.forEach(x => { const t = tileFor(x); t.style.width = 'var(--hw)'; d.appendChild(t); });
+  di.appendChild(d);
+}
+function seatHead(p) {
+  const R = G.round, P = R.players[p], sw = seatWind(p);
+  const style = STYLE[p] ? ` · ${STYLE_NAME[STYLE[p]]}` : '';
+  const short = p ? `${NAMES[p].replace(' 봇', '')}<span style="color:var(--faint)">·${STYLE_NAME[STYLE[p]].replace('형', '')}</span>` : '나';
+  return `<div class="seat-h" title="${p ? NAMES[p] + ' (' + POS[p] + style + ')' : '나'}"><span class="w">${WIND[sw - 1]}</span><span class="nm">${short}</span>${sw === 1 ? '<span class="dl">오야</span>' : ''}${P.riichi ? '<span class="rch">리치</span>' : ''}<span class="sc">${fmt(G.scores[p])}</span></div>`;
+}
+function riverEl(p) {
+  const R = G.round, P = R.players[p];
+  const d = document.createElement('div'); d.className = 'river';
+  P.river.forEach((r, i) => {
+    const t = tileFor(r.id, { cls: (r.tg ? 'tg ' : '') + (i === P.riichiIdx ? 'rd ' : '') + (r.called ? 'called ' : '') + (R.last && R.last.p === p && i === P.river.length - 1 ? 'last' : '') });
+    d.appendChild(t);
+  });
+  return d;
+}
+function renderSeats() {
+  const R = G.round, box = $('#seats'); box.innerHTML = '';
+  // 2×2: [상가 | 대면] / [나 | 하가] — 차례(나→하가→대면→상가)가 한 바퀴로 이어져요
+  [3, 2, 0, 1].forEach(p => {
+    const s = document.createElement('div'); s.className = 'seat' + (R.turn === p && !R.over ? ' turn' : '') + (p === 0 ? ' mine' : '');
+    s.innerHTML = seatHead(p);
+    s.appendChild(riverEl(p));
+    box.appendChild(s);
+  });
+}
+let selected = null, coachData = null;
+function renderHand() {
+  const R = G.round, P = R.players[0], h = $('#hand'); h.innerHTML = '';
+  const myTurn = UI.mode === 'discard';
+  const recId = CFG.learn && coachData && coachData.list[0] ? coachData.list[0] : null;
+  const drawn = R.drawnId != null && R.turn === 0 ? R.drawnId : null;
+  const ids = P.hand.filter(id => id !== drawn);
+  sortIds(ids);
+  const add = (id, gap) => {
+    if (gap) { const g = document.createElement('span'); g.className = 'gap'; h.appendChild(g); }
+    let cls = '';
+    if (selected === id) cls += ' sel';
+    if (myTurn && P.riichi && id !== drawn) cls += ' dis';
+    if (UI.riichiSel && !UI.riichiOk.has(id)) cls += ' dis';
+    if (CFG.learn && myTurn && recId && kind(recId.id) === kind(id) && isRed(recId.id) === isRed(id)) cls += ' rec';
+    if (CFG.learn) { const s = safety(0, kind(id)); if (s) cls += s.lv === 0 ? ' safe' : s.lv === 2 ? ' danger' : ''; }
+    h.appendChild(tileFor(id, { cls: cls.trim(), on: () => onTile(id) }));
+  };
+  ids.forEach(id => add(id, false));
+  if (drawn != null) add(drawn, true);
+}
+function log(html, coach) {
+  const R = G.round; R.log.unshift({ html, coach: !!coach });
+  renderLog();
+}
+function renderLog() {
+  const R = G.round; const el = $('#log');
+  el.innerHTML = R.log.filter(l => CFG.learn || !l.coach).slice(0, 80).map(l => `<div class="${l.coach ? 'c' : ''}">${l.html}</div>`).join('') || '<div>패를 나눴어요.</div>';
+}
+function render() { renderInfo(); renderSeats(); renderHand(); renderActs(); renderCoach(); $('#learnBtn').classList.toggle('on', CFG.learn); }
+
+/* ===== 행동 버튼 ===== */
+const UI = { mode: 'wait', resolve: null, opts: {}, riichiSel: false, riichiOk: new Set() };
+function renderActs() {
+  const a = $('#acts'); a.innerHTML = '';
+  const R = G.round;
+  const btn = (t, cls, fn) => { const b = document.createElement('button'); b.textContent = t; if (cls) b.className = cls; b.onclick = fn; a.appendChild(b); };
+  const msg = t => a.insertAdjacentHTML('beforeend', `<span class="msg">${t}</span>`);
+  if (UI.mode === 'discard') {
+    if (UI.opts.tsumo) btn('쯔모', 'pri', () => done({ type: 'tsumo' }));
+    if (UI.opts.riichi && !UI.riichiSel) btn('리치', 'gold', () => { UI.riichiSel = true; selected = null; render(); });
+    if (UI.riichiSel) { btn('리치 취소', '', () => { UI.riichiSel = false; render(); }); msg('리치하며 버릴 패를 고르세요 (텐파이가 유지되는 패만 밝게 보여요).'); }
+    else msg(R.players[0].riichi ? '리치 중이에요. 뽑은 패를 버려요.' : selected != null ? `${tname(selected)}를 한 번 더 누르면 버려요.` : '버릴 패를 누르세요. 한 번 더 누르면 버려요.');
+  } else if (UI.mode === 'ron') {
+    btn('론', 'pri', () => done({ ron: true }));
+    btn('넘기기', '', () => done({ ron: false }));
+    msg(`${NAMES[UI.opts.from]}의 ${tname(UI.opts.tile)}로 화료할 수 있어요.`);
+  } else if (UI.mode === 'next') {
+    btn(G.over ? '새 게임' : '다음 국', 'gold', () => done({}));
+  } else {
+    msg(R.over ? '' : R.turn === 0 ? '' : `${NAMES[R.turn]} 차례…`);
+  }
+}
+function ask(mode, opts) { return new Promise(res => { UI.mode = mode; UI.opts = opts || {}; UI.resolve = res; selected = null; render(); }); }
+function done(v) { const r = UI.resolve; UI.resolve = null; UI.mode = 'wait'; UI.riichiSel = false; selected = null; if (r) r(v); render(); }
+function onTile(id) {
+  if (UI.mode !== 'discard') return;
+  const R = G.round, P = R.players[0];
+  if (P.riichi && id !== R.drawnId) return;
+  if (UI.riichiSel && !UI.riichiOk.has(id)) return;
+  if (selected === id || P.riichi) { done({ type: 'discard', id, riichi: UI.riichiSel }); return; }
+  selected = id; renderHand(); renderActs(); renderCoach();
+}
+
+/* ===== 학습 모드 코치 ===== */
+function computeCoach() {
+  const R = G.round, P = R.players[0];
+  if (!CFG.learn || R.turn !== 0 || UI.mode !== 'discard') { coachData = null; return; }
+  const list = evalDiscards(0);
+  coachData = { list };
+}
+function renderCoach() {
+  const box = $('#coach');
+  if (!CFG.learn) { box.innerHTML = ''; return; }
+  const R = G.round, P = R.players[0];
+  if (UI.mode !== 'discard' || !coachData) {
+    // 남의 차례: 리치한 상대가 있으면 안전패 안내
+    const rch = R.players.map((q, i) => q.riichi && i ? NAMES[i] : null).filter(Boolean);
+    box.innerHTML = rch.length && !R.over ? `<div class="coach"><h3>수비 안내</h3><div class="tip">${rch.join(', ')}이(가) 리치 중이에요. 손패 위의 <span style="color:var(--ok)">초록 점</span>은 현물·남은 장수가 없는 자패처럼 안전한 패, <span style="color:var(--red2)">빨간 점</span>은 위험한 패예요. 텐파이가 멀면 안전한 패부터 버리는 것(베타오리)도 좋은 선택이에요.</div></div>` : `<div class="coach"><h3>학습 모드</h3><div class="tip">${R.over ? '이번 국이 끝났어요.' : '다른 사람 차례예요.'} 내 차례가 되면 추천 버릴 패와 그 이유가 여기에 나와요.</div></div>`;
+    return;
+  }
+  const L = coachData.list;
+  const best = L[0];
+  const shTxt = s => s === 0 ? '텐파이' : s === -1 ? '화료' : `텐파이까지 ${s}단계`;
+  let h = `<div class="coach"><h3>학습 모드 · 추천 버릴 패</h3>`;
+  const rows = L.filter((c, i) => i < 3 || c.id === selected);
+  const seenIds = new Set();
+  rows.forEach(c => {
+    if (seenIds.has(c.id)) return; seenIds.add(c.id);
+    const s = safety(0, c.k);
+    const tag = s ? `<span class="tag ${s.lv === 0 ? 's' : s.lv === 2 ? 'd' : ''}">${s.lv === 0 ? '안전' : s.lv === 1 ? '비교적 안전' : '위험'} · ${s.why}</span>` : '';
+    const waitTxt = c.sh === 0 ? ` · 대기 ${c.kinds.map(x => kname(x.k) + ' ' + x.left + '장').join(', ')}` : ` · 유효패 ${c.kinds.length}종 ${c.eff}장`;
+    h += `<div class="row">${tileFor(c.id).outerHTML}<div><b>${tname(c.id)}</b> ${c === best ? '<span class="tag">추천</span>' : ''} ${c.id === selected ? '<span class="tag">선택</span>' : ''} ${tag}<div class="tip">${shTxt(c.sh)}${waitTxt}</div></div></div>`;
+  });
+  // 이유 설명
+  const tips = [];
+  if (best) {
+    if (best.k >= 27 && best.value < 1) tips.push(`${kname(best.k)}는 역이 안 되는 자패라 다른 패와 이어지지 않아요. 쓸모가 적은 패부터 버리는 게 기본이에요.`);
+    else if (best.k < 27 && (best.k % 9 === 0 || best.k % 9 === 8)) tips.push(`끝패(1·9)는 이어질 수 있는 숫자가 한쪽뿐이라 중앙 숫자보다 쓸모가 적어요.`);
+    if (best.sh === 0 && P.riichi === false) {
+      const menzen = true;
+      const anyYaku = best.kinds.some(x => { const tmp = P.hand.filter(i => i !== best.id); return x.left >= 0 && (() => { const save = P.hand; P.hand = tmp; const r = tryWin(0, x.k * 4, false); P.hand = save; return !!r; })(); });
+      tips.push(anyYaku ? '버리면 텐파이예요. 역이 있어서 리치 없이도 론할 수 있지만, 리치를 걸면 1판이 늘고 뒷도라도 노릴 수 있어요.' : '버리면 텐파이예요. 지금은 역이 없어서 <b>리치를 걸어야</b> 론으로 화료할 수 있어요.');
+    }
+    const second = L[1];
+    if (second && second.sh === best.sh && best.eff - second.eff >= 4) tips.push(`2위(${tname(second.id)})보다 유효패가 ${best.eff - second.eff}장 많아요.`);
+  }
+  const rch = R.players.map((q, i) => q.riichi && i ? NAMES[i] : null).filter(Boolean);
+  if (rch.length) {
+    const safeBest = L.slice().sort((a, b) => (safety(0, a.k) || { lv: 3 }).lv - (safety(0, b.k) || { lv: 3 }).lv || a.sh - b.sh || b.eff - a.eff)[0];
+    tips.push(`${rch.join(', ')} 리치 중. 내가 ${best.sh >= 2 ? '텐파이에서 멀어서' : '텐파이에 가깝지만'} ${best.sh >= 2 ? `안전한 패(${tname(safeBest.id)})를 먼저 버리는 수비도 생각해 보세요.` : '위험한 패를 버릴 땐 내 점수와 상대 점수를 함께 따져 보세요.'}`);
+  }
+  if (tips.length) h += `<div class="tip" style="margin-top:6px">💡 ${tips.join('<br>💡 ')}</div>`;
+  box.innerHTML = h + '</div>';
+}
+
+/* ===== 진행 ===== */
+async function drawTile(p) {
+  const R = G.round;
+  if (!R.wall.length) return null;
+  const id = R.wall.shift(); R.players[p].hand.push(id); R.drawnId = id; return id;
+}
+function canRiichi(p) {
+  const R = G.round, P = R.players[p];
+  if (P.riichi || G.scores[p] < 1000 || R.wall.length < 4) return false;
+  const c = counts(P.hand);
+  const ok = new Set();
+  P.hand.forEach(id => { c[kind(id)]--; if (SH.shanten(c) === 0) ok.add(id); c[kind(id)]++; });
+  return ok.size ? ok : false;
+}
+async function humanTurn(drawn) {
+  const R = G.round, P = R.players[0];
+  const win = tryWin(0, drawn, true);
+  const rOk = canRiichi(0);
+  UI.riichiOk = rOk || new Set();
+  UI.mode = 'discard'; computeCoach();
+  if (P.riichi && !win) { await sleep(Math.min(delay(), 500)); return { type: 'discard', id: drawn }; }
+  const v = await ask('discard', { tsumo: !!win, riichi: !!rOk });
+  return v;
+}
+function botTurn(p, drawn) {
+  const R = G.round, P = R.players[p];
+  if (tryWin(p, drawn, true)) return { type: 'tsumo' };
+  if (P.riichi) return { type: 'discard', id: drawn };
+  const list = evalDiscards(p);
+  const others = R.players.some((q, i) => i !== p && q.riichi);
+  const style = STYLE[p];
+  let choice = list[0];
+  if (others) {
+    const sh = list[0].sh;
+    const foldAt = style === 'defense' ? 1 : style === 'speed' ? 3 : 2;
+    if (sh >= foldAt) {
+      choice = list.slice().sort((a, b) => (safety(p, a.k) || { lv: 3 }).lv - (safety(p, b.k) || { lv: 3 }).lv || a.sh - b.sh || b.eff - a.eff)[0];
+    }
+  }
+  let riichi = false;
+  if (choice.sh === 0 && canRiichi(p) && choice.eff > 0) {
+    // 점수형은 역이 있으면 가끔 다마(리치 없이)로 기다려요
+    const save = P.hand, tmp = P.hand.filter(i => i !== choice.id);
+    P.hand = tmp; const hasYaku = choice.kinds.some(x => tryWin(p, x.k * 4 + 3, false)); P.hand = save;
+    riichi = !(style === 'value' && hasYaku && Math.random() < .5);
+    if (others && style === 'defense' && choice.eff < 4) riichi = false;
+  }
+  return { type: 'discard', id: choice.id, riichi };
+}
+
+async function playRound() {
+  newRound(); const R = G.round; selected = null; coachData = null;
+  render();
+  log(`<b>${WIND[G.wind]} ${G.kyoku + 1}국 ${G.honba}본장</b> 시작 · 오야 ${NAMES[G.dealer]} · 도라 ${kname(nextDora(kind(R.doraInd[0])))}`);
+  if (CFG.learn) log(`도라 표시패가 ${tname(R.doraInd[0])}라서 그다음 패인 ${kname(nextDora(kind(R.doraInd[0])))}가 도라예요. 손에 있으면 1장마다 1판씩 더해져요.`, true);
+  let p = G.dealer;
+  while (true) {
+    R.turn = p;
+    const drawn = await drawTile(p);
+    if (drawn == null) return ryuukyoku();
+    render();
+    let act;
+    if (p === 0) act = await humanTurn(drawn);
+    else { await sleep(delay()); act = botTurn(p, drawn); }
+    if (act.type === 'tsumo') return win(p, drawn, true, null);
+    // 버림
+    const P = R.players[p];
+    const id = act.id;
+    if (p === 0 && CFG.learn && coachData) {
+      const best = coachData.list[0], mine = coachData.list.find(c => kind(c.id) === kind(id));
+      if (best && mine && !P.riichi) {
+        if (mine.sh === best.sh && mine.eff === best.eff) log(`👍 ${tname(id)} — 추천과 같은 선택이에요.`, true);
+        else if (mine.sh > best.sh) log(`${tname(id)}를 버려서 텐파이에서 한 단계 멀어졌어요. 추천은 ${tname(best.id)}였어요.`, true);
+        else log(`${tname(id)} — 추천(${tname(best.id)})보다 유효패가 ${best.eff - mine.eff}장 적어요.${(safety(0, kind(id)) || {}).lv === 0 ? ' 다만 안전한 패라 수비로는 좋은 선택이에요.' : ''}`, true);
+      }
+    }
+    P.hand.splice(P.hand.indexOf(id), 1); sortIds(P.hand);
+    const tg = id === R.drawnId;
+    R.drawnId = null;
+    const declaring = act.riichi && !P.riichi;
+    P.river.push({ id, tg });
+    if (declaring) P.riichiIdx = P.river.length - 1;
+    P.discards++; R.discards++;
+    if (P.ippatsu && !declaring) P.ippatsu = false;
+    P.furitenTemp = false;
+    R.last = { p, id };
+    log(`${NAMES[p]}: ${tname(id)} ${tg ? '쯔모기리' : '버림'}${declaring ? ' · <b style="color:var(--red2)">리치!</b>' : ''}`);
+    render();
+    // 론 확인 (버린 사람 다음부터 차례대로, 머리튀기기)
+    for (let k = 1; k < 4; k++) {
+      const q = (p + k) % 4;
+      const res = tryWin(q, id, false);
+      if (!res) continue;
+      if (isFuriten(q)) { if (q === 0 && CFG.learn) log(`${tname(id)}는 내 대기패지만 <b>후리텐</b>이라 론할 수 없어요. 내가 이미 버린 패를 기다리면 론이 안 되고 쯔모로만 화료할 수 있어요.`, true); continue; }
+      let yes = true;
+      if (q === 0) { const v = await ask('ron', { from: p, tile: id }); yes = v.ron; if (!yes) { R.players[0].furitenTemp = true; if (R.players[0].riichi) R.players[0].furitenRiichi = true; } }
+      if (yes) return win(q, id, false, p);
+    }
+    if (declaring) {
+      P.riichi = true; P.ippatsu = true; P.riichiDouble = R.discards <= 4 && P.discards === 1;
+      G.scores[p] -= 1000; G.kyotaku++;
+      if (CFG.learn) log(p === 0 ? '리치를 걸었어요. 이제 손패를 바꿀 수 없고, 뽑은 패를 그대로 버려요. 다음 내 차례 전까지 화료하면 일발(1판)이 붙어요.' : `${NAMES[p]}이(가) 리치했어요. 리치 선언 패와 그 전에 버린 패는 그 사람에게 론당하지 않는 안전한 패(현물)예요. 손패 위 점을 참고하세요.`, true);
+      render();
+    }
+    p = (p + 1) % 4;
+  }
+}
+
+function payDelta(score, winner, from, tsumo) {
+  const d = [0, 0, 0, 0];
+  if (!tsumo) { d[from] -= score.total; d[winner] += score.total; }
+  else if (winner === G.dealer) { [1, 2, 3].forEach((k, i) => { const q = (winner + k) % 4; d[q] -= score.pay[i].amt; d[winner] += score.pay[i].amt; }); }
+  else { let ko = 1; [1, 2, 3].forEach(k => { const q = (winner + k) % 4; const amt = q === G.dealer ? score.pay[0].amt : score.pay[ko++].amt; d[q] -= amt; d[winner] += amt; }); }
+  d[winner] += G.kyotaku * 1000;
+  return d;
+}
+async function win(p, winId, tsumo, from) {
+  const R = G.round; R.over = true; R.reveal = true; R.turn = -1;
+  const res = tryWin(p, winId, tsumo);
+  const d = payDelta(res.score, p, from, tsumo);
+  G.scores = G.scores.map((s, i) => s + d[i]);
+  const pts = res.score.total;
+  log(`<b>${NAMES[p]} ${tsumo ? '쯔모' : '론'}!</b> ${res.score.label || res.han + '판 ' + res.fu + '부'} ${fmt(pts)}점${from != null ? ` (← ${NAMES[from]})` : ''}`);
+  G.kyotaku = 0;
+  const dealerWon = p === G.dealer;
+  render();
+  await showResult({ type: 'win', p, res, d, tsumo, from, winId });
+  advance(dealerWon, dealerWon);
+}
+async function ryuukyoku() {
+  const R = G.round; R.over = true; R.reveal = true; R.turn = -1;
+  const ten = R.players.map((P, i) => SH.shanten(counts(P.hand)) === 0);
+  const nt = ten.filter(Boolean).length, d = [0, 0, 0, 0];
+  if (nt > 0 && nt < 4) for (let i = 0; i < 4; i++) d[i] = ten[i] ? 3000 / nt : -3000 / (4 - nt);
+  G.scores = G.scores.map((s, i) => s + d[i]);
+  log(`<b>유국</b> · 텐파이: ${ten.map((t, i) => t ? NAMES[i] : null).filter(Boolean).join(', ') || '없음'}`);
+  render();
+  await showResult({ type: 'draw', ten, d });
+  advance(ten[G.dealer], true);
+}
+function advance(renchan, honbaUp) {
+  if (renchan) G.honba++;
+  else {
+    G.honba = honbaUp ? G.honba + 1 : 0;
+    G.dealer = (G.dealer + 1) % 4; G.kyoku++;
+    if (G.kyoku >= 4) { G.kyoku = 0; G.wind++; }
+    if (G.wind >= (CFG.len === 'tonpu' ? 1 : 2)) G.over = true;
+  }
+  if (G.scores.some(s => s < 0)) G.over = true;
+}
+
+/* ===== 결과 창 ===== */
+function openSheet(html) { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
+function closeSheet() { $('#modal').classList.remove('on'); }
+async function showResult(o) {
+  const R = G.round;
+  let h = '';
+  if (o.type === 'win') {
+    const P = R.players[o.p];
+    const ids = o.tsumo ? P.hand.filter(i => i !== o.winId) : P.hand.slice();
+    sortIds(ids);
+    const hand = `<div class="rhand">${ids.map(i => tileFor(i).outerHTML).join('')}${tileFor(o.winId, { cls: 'win' }).outerHTML}</div>`;
+    const yaku = o.res.yaku.map(y => `<tr><td>${y[0]}</td><td>${typeof y[1] === 'number' ? y[1] + '판' : y[1]}</td></tr>`).join('');
+    const ura = P.riichi ? `<div style="font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:4px;margin-top:6px">뒷도라 표시 ${R.uraInd.map(i => tileFor(i).outerHTML.replace('class="tl"', 'class="tl" style="width:20px"')).join('')}</div>` : '';
+    h = `<h2>${NAMES[o.p]} ${o.tsumo ? '쯔모' : '론'}${o.from != null ? ` <span style="font-size:14px;color:var(--dim)">← ${NAMES[o.from]}</span>` : ''}</h2>${hand}${ura}
+      <div style="display:flex;align-items:baseline;gap:10px;margin-top:8px"><span class="pts">${fmt(o.res.score.total)}점</span><span style="color:var(--gold2);font-weight:700">${o.res.score.label || ''}</span><span style="color:var(--dim);font-size:13px">${o.res.ymMult ? '' : o.res.han + '판 ' + o.res.fu + '부'} · 대기 ${o.res.wait || '-'}</span></div>
+      <table class="kv">${yaku}</table>`;
+    if (CFG.learn && o.p === 0) h += `<div class="tip" style="font-size:12.5px;color:var(--dim);margin-top:8px">💡 점수 계산이 궁금하면 <a href="https://eastsea-kr.github.io/mahjong/score/" target="_blank" rel="noopener">마작 점수 계산기</a>에 같은 손을 넣어 부수 내역을 볼 수 있어요.</div>`;
+    if (CFG.learn && o.from === 0) {
+      const k = kind(o.winId), s = R.players.filter((q, i) => i && q.riichi).length;
+      h += `<div style="font-size:12.5px;color:var(--dim);margin-top:8px">💡 내가 버린 ${kname(k)}에 론당했어요. ${R.players[o.p].riichi ? '리치한 상대에게는 현물이나 스지 같은 안전한 패를 먼저 버리면 방총을 줄일 수 있어요.' : '리치하지 않은 상대(다마텐)도 텐파이일 수 있어요. 상대가 버린 패의 흐름도 살펴보세요.'}</div>`;
+    }
+  } else {
+    h = `<h2>유국</h2><div style="font-size:13.5px;color:var(--dim)">패가 다 떨어졌어요. 텐파이인 사람이 노텐인 사람에게서 모두 3,000점을 나눠 받아요.</div>`;
+    [0, 1, 2, 3].forEach(i => { h += `<div style="margin-top:8px;font-size:13px">${NAMES[i]} · ${o.ten[i] ? '<b style="color:var(--ok)">텐파이</b>' : '노텐'}</div>`; if (o.ten[i]) h += `<div class="rhand">${sortIds(R.players[i].hand.slice()).map(x => tileFor(x).outerHTML).join('')}</div>`; });
+  }
+  if (o.type === 'win') { const others = [0, 1, 2, 3].filter(i => i !== o.p); h += `<div class="lbl">다른 사람 손패</div>` + others.map(i => `<div style="font-size:12.5px;color:var(--dim)">${NAMES[i]}</div><div class="rhand">${sortIds(R.players[i].hand.slice()).map(x => tileFor(x).outerHTML).join('')}</div>`).join(''); }
+  h += `<div class="deltas">${[0, 1, 2, 3].map(i => `<div>${NAMES[i]}<br><b>${fmt(G.scores[i])}</b> ${o.d[i] ? `<span class="${o.d[i] > 0 ? 'up' : 'dn'}">${o.d[i] > 0 ? '+' : ''}${fmt(Math.round(o.d[i]))}</span>` : ''}</div>`).join('')}</div>`;
+  h += `<button class="big" id="nextBtn">확인</button>`;
+  openSheet(h);
+  await new Promise(r => $('#nextBtn').onclick = r);
+  closeSheet();
+}
+function showFinal() {
+  const order = [0, 1, 2, 3].sort((a, b) => G.scores[b] - G.scores[a]);
+  openSheet(`<h2>게임 종료</h2>${order.map((p, i) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line2);font-size:15px"><span>${i + 1}위 · ${NAMES[p]}</span><b>${fmt(G.scores[p])}</b></div>`).join('')}<button class="big" id="againBtn">새 게임</button>`);
+  return new Promise(r => $('#againBtn').onclick = () => { closeSheet(); r(); });
+}
+function openSettings(first) {
+  const draw = () => {
+    openSheet(`<h2>${first ? '마작 싱글 모드' : '설정'}</h2>
+      ${first ? '<div style="font-size:13.5px;color:var(--dim);line-height:1.6">봇 3명과 리치 마작을 쳐요. 학습 모드를 켜면 버릴 패 추천과 이유, 리치 판단, 안전패를 알려 줘요.</div>' : ''}
+      <div class="lbl">게임 길이</div><div class="seg" id="sLen"><button data-v="tonpu">동풍전 (4국)</button><button data-v="hanchan">반장전 (8국)</button></div>
+      <div class="lbl">봇 속도</div><div class="seg" id="sSpd"><button data-v="fast">빠르게</button><button data-v="normal">보통</button><button data-v="slow">천천히</button></div>
+      <div class="sw"><div>적도라<small>빨간 5 (5만·5통·5삭 한 장씩), 1장마다 1판</small></div><input type="checkbox" id="sRed"></div>
+      <div class="sw"><div>학습 모드<small>추천 버릴 패, 유효패, 대기, 안전패 표시와 해설</small></div><input type="checkbox" id="sLearn"></div>
+      <div style="font-size:12px;color:var(--faint);margin-top:8px">규칙: 작혼 기준 · 4인 · 25,000점 시작 · 쿠이탕 인정 · 2배 역만 인정 · 지금은 치·퐁·깡 없이 진행해요.</div>
+      <button class="big" id="sGo">${first ? '시작하기' : G && !G.over ? '닫기' : '시작하기'}</button>
+      ${!first && G && !G.over ? '<button class="big" id="sNew" style="background:transparent;border:1px solid var(--line);color:var(--text)">새 게임 (지금 게임은 끝나요)</button>' : ''}`);
+    const seg = (id, val, cb) => $(id).querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === val); b.onclick = () => { cb(b.dataset.v); draw(); }; });
+    seg('#sLen', CFG.len, v => { CFG.len = v; saveCfg(); });
+    seg('#sSpd', CFG.speed, v => { CFG.speed = v; saveCfg(); });
+    $('#sRed').checked = CFG.red; $('#sRed').onchange = e => { CFG.red = e.target.checked; saveCfg(); };
+    $('#sLearn').checked = CFG.learn; $('#sLearn').onchange = e => { CFG.learn = e.target.checked; saveCfg(); if (G && G.round) { computeCoach(); render(); renderLog(); } };
+    $('#sGo').onclick = () => { closeSheet(); if (startResolve) { const r = startResolve; startResolve = null; r(); } };
+    const n = $('#sNew'); if (n) n.onclick = () => { closeSheet(); location.reload(); };
+  };
+  draw();
+}
+let startResolve = null;
+$('#setBtn').onclick = () => openSettings(false);
+$('#learnBtn').onclick = () => { CFG.learn = !CFG.learn; saveCfg(); computeCoach(); render(); renderLog(); };
+
+async function main() {
+  await new Promise(r => { startResolve = r; openSettings(true); });
+  while (true) {
+    newGame();
+    while (!G.over) { await playRound(); }
+    await showFinal();
+  }
+}
+// 화면만 먼저 그려 둬요
+newGame(); newRound(); render();
+main();
+window.__mj = { get G() { return G; }, UI, CFG };
+})();
+</script>
+</body>
+</html>
