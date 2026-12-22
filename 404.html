@@ -2,14 +2,67 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>페이지를 찾을 수 없습니다 - 웹 도구 모음</title>
-  <meta http-equiv="refresh" content="0; url=https://eastsea-kr.github.io/">
-  <script>
-    window.location.replace("https://eastsea-kr.github.io/");
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>페이지를 찾을 수 없습니다 - EASTSEA 웹 도구 모음</title>
+  <meta name="description" content="요청한 페이지를 찾을 수 없습니다.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-  <p>존재하지 않는 페이지입니다. 메인 화면으로 이동합니다...</p>
-  <p><a href="https://eastsea-kr.github.io/">여기를 클릭하면 바로 이동합니다.</a></p>
+
+  <nav class="site-nav" aria-label="사이트 메뉴">
+    <a class="brand" href="/">EASTSEA 웹 도구</a>
+    <div class="links">
+      <a href="/">도구</a>
+      <a href="/guides/">가이드</a>
+      <a href="/about.html">소개</a>
+      <a href="/updates.html">업데이트</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="page">
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <p>주소가 바뀌었거나 없는 페이지입니다. <span id="miss"></span>아래에서 찾으시는 곳으로 이동해 주세요.</p>
+    </header>
+
+    <section class="group">
+      <h2>도구</h2>
+      <ul class="list">
+        <li><a href="/mahjong/">🀄 마작 손패 분석기</a><p>손패 사진으로 노릴 역, 버릴 패, 화료 점수를 알려 주는 도구.</p></li>
+        <li><a href="/holdem/">🃏 텍사스 홀덤 학습판</a><p>컴퓨터와 치면서 승률·팟오즈·아웃츠를 해설로 배우는 학습판.</p></li>
+        <li><a href="/ideaboard/">💡 아이디어 보드</a><p>생각을 객체로 적고 선으로 이어 정리하는 보드.</p></li>
+      </ul>
+    </section>
+
+    <section class="group">
+      <h2>가이드와 소식</h2>
+      <ul class="list">
+        <li><a href="/guides/">가이드</a><p>마작·홀덤·아이디어 보드 사용법과 배경 지식.</p></li>
+        <li><a href="/updates.html">업데이트 기록</a><p>도구에 추가되거나 바뀐 내용.</p></li>
+        <li><a href="/">메인 페이지</a><p>전체 도구 목록.</p></li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    (function(){
+      var p = location.pathname, g = null;
+      if (/mahjong/i.test(p)) g = ['/guides/mahjong/', '마작 가이드'];
+      else if (/holdem/i.test(p)) g = ['/guides/holdem/', '홀덤 가이드'];
+      else if (/ideaboard/i.test(p)) g = ['/guides/ideaboard/', '아이디어 보드 가이드'];
+      var el = document.getElementById('miss');
+      var t = document.createElement('span');
+      t.textContent = '(요청한 주소: ' + p + ') ';
+      el.appendChild(t);
+      if (g) { var a = document.createElement('a'); a.href = g[0]; a.textContent = g[1] + '에서 찾아보기'; el.appendChild(a); el.appendChild(document.createTextNode('. ')); }
+    })();
+  </script>
+
+  <footer class="site">
+    <p><a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">서비스 약관</a> · <a href="/about.html">소개</a> · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdTzoqPiEjxGVJO906WvgI7X_ycBBbVMHytnN8HmXXnyXU58g/viewform?usp=header">문의하기</a></p>
+    <p>본 사이트는 회원가입을 요구하지 않으며, 방문자의 개인정보를 서버에 저장하지 않습니다. 서비스 개선 및 광고 게재를 위해 쿠키(Google AdSense 등)가 사용될 수 있습니다.</p>
+    <p>© 2026 EASTSEA Web Tools</p>
+  </footer>
+
 </body>
 </html>
