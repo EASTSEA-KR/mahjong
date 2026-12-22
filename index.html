@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>마작 손패 분석</title>
+<title>마작 손패 분석 및 점수 계산기 - 샹텐·대기패·버릴 패 추천 | EASTSEA 웹 도구</title>
+<meta name="description" content="마작 손패를 사진으로 찍거나 직접 골라 샹텐수, 대기패, 유효패, 버릴 패 추천, 노릴 역, 화료 점수를 계산하는 무료 리치 마작 보조 도구. 3인/4인 룰 지원.">
+<link rel="canonical" href="https://eastsea-kr.github.io/mahjong/">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5233953138321118"
      crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -268,6 +270,13 @@
   footer{ max-width:480px; margin: 18px auto 0; padding: 0 18px; font-size:11px; color: var(--text-faint); line-height:1.8; text-align:center; }
 
   input[type=file]{ display:none; }
+  .about-tool{color:var(--text-dim); line-height:1.75; font-size:14.5px;}
+  .about-tool h2.card-title{margin-top:0;}
+  .about-tool h3{color:var(--text); font-size:15px; margin:18px 0 6px;}
+  .about-tool p{margin:8px 0;}
+  .about-tool ol,.about-tool ul{margin:6px 0; padding-left:20px;}
+  .about-tool li{margin:4px 0;}
+  .about-tool b{color:var(--text);}
 </style>
 </head>
 <body>
@@ -514,6 +523,27 @@
       </div>
     </div>
   </details>
+
+  <section class="card about-tool" aria-labelledby="aboutToolTitle">
+    <h2 class="card-title" id="aboutToolTitle">이 도구에 대해</h2>
+    <p>리치 마작의 손패를 분석해 주는 보조 도구입니다. 지금 손패가 완성까지 몇 장 남았는지(샹텐수), 어떤 패를 기다리는지(대기패), 어떤 패를 버리면 좋은지(버릴 패 추천)와 노릴 만한 역을 보여 주고, 완성되면 역과 점수를 계산합니다. 규칙을 배우는 중이거나 점수 계산이 헷갈릴 때 확인용으로 쓰기 좋습니다.</p>
+    <h3>사용 순서</h3>
+    <ol>
+      <li><b>마작 룰:</b> 3인/4인과 2배역(더블 역만) 인정 여부를 고릅니다.</li>
+      <li><b>게임 진행:</b> 장풍과 자풍, 오야 여부, 멘젠 상태, 리치 선언을 맞춥니다. 역과 점수 계산에 쓰입니다.</li>
+      <li><b>손패 인식:</b> 카메라로 손패를 찍거나 사진을 올리면 패를 자동으로 알아봅니다. 잘못 읽은 패는 현재 손패에서 직접 고칠 수 있습니다.</li>
+      <li><b>울음 구역:</b> 치·퐁·명깡·안깡으로 뺀 패는 세트로 묶어 줍니다. 울음은 아직 사진으로 자동 인식되지 않으니 직접 묶어 주세요.</li>
+      <li><b>결과 보기:</b> 현재 상태(샹텐수), 텐파이일 때의 대기 패, 노릴 만한 역 후보, 추천 버릴 패가 표시됩니다.</li>
+      <li><b>화료 옵션:</b> 론인지 쯔모인지 고르면 완성된 역과 판수, 부수, 점수가 나옵니다.</li>
+    </ol>
+    <h3>알아 두면 좋은 점</h3>
+    <ul>
+      <li>다른 플레이어의 버림패와 울음패는 보지 않고 내 손패와 내 울음만으로 계산하므로, 남은 패 장수는 실제와 다를 수 있습니다.</li>
+      <li>샹텐, 유효패, 대기 같은 용어는 결과 화면의 "용어가 어려우면 눌러보세요"에서 바로 설명을 볼 수 있습니다.</li>
+      <li>사진 없이 연습하려면 맨 아래 테스트 모드에서 텐파이 손패나 완성 손패를 만들어 볼 수 있습니다.</li>
+    </ul>
+    <p>마작 규칙, 역, 점수 계산은 <a href="https://eastsea-kr.github.io/guides/#mahjong" style="color:var(--gold-bright);">마작 가이드</a>에 더 자세히 정리해 두었습니다. 다른 도구는 <a href="https://eastsea-kr.github.io/" style="color:var(--gold-bright);">EASTSEA 웹 도구 모음</a>에서 볼 수 있습니다.</p>
+  </section>
 
     <footer>
     이 도구는 참고용 보조 계산기예요. 울음 구역(치·퐁·깡으로 뺀 패)은 아직 사진으로 자동 인식되지 않아서, 멘젠 여부·깡 개수는 직접 입력해주셔야 해요. 일발·천화·지화 등 사진만으로 알 수 없는 상황역도 직접 토글해주세요. 실제 판정은 함께하는 분들과 확인해주세요.<br><br>
