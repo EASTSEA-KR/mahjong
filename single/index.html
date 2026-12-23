@@ -64,7 +64,18 @@ html,body{height:100%;overflow:hidden}
 .acts button.pri{background:var(--red);border-color:var(--red);color:#fff}
 .acts button.gold{background:var(--gold);border-color:var(--gold);color:#1b160c}
 .acts .msg{font-size:12.5px;color:var(--dim);flex:1;min-width:120px;line-height:1.4}
-.hand{display:flex;gap:2px;align-items:flex-end;justify-content:center}
+.hand{display:flex;gap:2px;align-items:flex-end;justify-content:flex-start;flex-wrap:wrap;row-gap:4px}
+.mlds{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:flex-end}
+.mg{display:flex;gap:1px}
+.mlds .tl{width:calc(var(--hw)*.85)}
+.me-m{margin-top:0;margin-left:auto}
+.acts button .ct{display:inline-flex;gap:1px;vertical-align:middle;margin-left:4px}
+.acts button .ct .tl,.coach .ct .tl{width:20px;filter:none}
+.coach .ct{display:inline-flex;gap:1px;vertical-align:middle;margin-left:2px}
+.me-m .tl{width:calc(var(--hw)*.8)}
+.rm{margin:0 0 0 8px}
+.rm .tl{width:20px}
+.tl.cl{box-shadow:0 3px 0 -1px var(--gold2);border-radius:3px}
 .hand .tl{width:var(--hw);cursor:pointer;transition:transform .08s}
 .hand .tl.sel{transform:translateY(-10px)}
 .hand .gap{width:8px}
@@ -143,7 +154,7 @@ table.kv td:last-child{text-align:right;color:var(--gold2);white-space:nowrap}
   <details class="about">
     <summary>이 게임에 대해</summary>
     <p>봇 3명과 리치 마작을 치는 연습용 게임이에요. <b>학습 모드</b>를 켜면 내 차례마다 버릴 패 추천과 그 이유(텐파이까지 남은 단계, 유효패 장수), 리치를 걸지, 상대가 리치했을 때 어떤 패가 안전한지를 알려 줘요. 규칙은 작혼 기준(쿠이탕 인정, 적도라 선택)이에요.</p>
-    <p>지금은 1단계라 치·퐁·깡(울음) 없이 진행해요. 울음 판단, 더 자세한 수비 해설은 다음 단계에서 추가할 예정이에요. 역과 점수는 <a href="https://eastsea-kr.github.io/guides/mahjong/yaku.html">역 정리</a>, <a href="https://eastsea-kr.github.io/guides/mahjong/scoring.html">점수 계산</a>, 샹텐과 유효패는 <a href="https://eastsea-kr.github.io/guides/mahjong/shanten.html">샹텐 가이드</a>를 참고하세요. 실제 대국의 손패는 <a href="https://eastsea-kr.github.io/mahjong/">손패 분석기</a>, 점수 계산은 <a href="https://eastsea-kr.github.io/mahjong/score/">점수 계산기</a>에서 할 수 있어요.</p>
+    <p>치·퐁·깡(울음)도 할 수 있고, 학습 모드에서는 울 수 있을 때마다 울면 얼마나 빨라지는지, 울고 나서 남는 역이 있는지를 비교해 울지 말지 알려 줘요. 더 자세한 수비 해설은 다음 단계에서 추가할 예정이에요. 역과 점수는 <a href="https://eastsea-kr.github.io/guides/mahjong/yaku.html">역 정리</a>, <a href="https://eastsea-kr.github.io/guides/mahjong/scoring.html">점수 계산</a>, 샹텐과 유효패는 <a href="https://eastsea-kr.github.io/guides/mahjong/shanten.html">샹텐 가이드</a>를 참고하세요. 실제 대국의 손패는 <a href="https://eastsea-kr.github.io/mahjong/">손패 분석기</a>, 점수 계산은 <a href="https://eastsea-kr.github.io/mahjong/score/">점수 계산기</a>에서 할 수 있어요.</p>
     <p style="font-size:12px;color:var(--faint)">학습·오락용이며 실제 금전이 오가는 게임에 쓰지 마세요. · <a href="https://eastsea-kr.github.io/">EASTSEA 웹 도구 모음</a></p>
   </details>
   <div class="me">
@@ -535,6 +546,19 @@ const isRed = id => CFG.red && (id === 16 || id === 52 || id === 88);
 const tname = id => (isRed(id) ? '적' : '') + MJ.name(kind(id));
 const kname = k => MJ.name(k);
 const nextDora = k => k < 27 ? (k % 9 === 8 ? k - 8 : k + 1) : k < 31 ? (k === 30 ? 27 : k + 1) : (k === 33 ? 31 : k + 1);
+// 받침에 따라 조사를 골라 붙여요: J('4삭', '가') → '4삭이', J('5만', '를') → '5만을'
+const JOSA = { '을': ['을', '를'], '를': ['을', '를'], '이': ['이', '가'], '가': ['이', '가'], '이(가)': ['이', '가'], '은': ['은', '는'], '는': ['은', '는'], '과': ['과', '와'], '와': ['과', '와'], '로': ['으로', '로'], '으로': ['으로', '로'], '라서': ['이라서', '라서'], '이라서': ['이라서', '라서'] };
+function J(w, p) {
+  const pair = JOSA[p] || [p, p];
+  const plain = String(w).replace(/<[^>]*>/g, '').replace(/[^가-힣0-9A-Za-z]+$/, '');
+  const ch = plain.charCodeAt(plain.length - 1);
+  let jong = 0;
+  if (ch >= 0xAC00 && ch <= 0xD7A3) jong = (ch - 0xAC00) % 28;
+  else if (/[0-9]/.test(plain.slice(-1))) jong = [1, 8, 0, 0, 0, 1, 1, 8, 1, 0][+plain.slice(-1)] || 0; // 영(ㅇ)·일(ㄹ)·삼(ㅁ)… 숫자 받침
+  const has = jong !== 0, isL = jong === 8;
+  const use = (p === '로' || p === '으로') ? (has && !isL ? pair[0] : pair[1]) : (has ? pair[0] : pair[1]);
+  return w + use;
+}
 const sortIds = a => a.sort((x, y) => kind(x) - kind(y) || (isRed(y) ? 1 : 0) - (isRed(x) ? 1 : 0) || x - y);
 
 /* ===== 게임 상태 ===== */
@@ -551,11 +575,12 @@ function seatWind(p) { return (p - G.dealer + 4) % 4 + 1; }
 function newRound() {
   const wall = [...Array(136).keys()];
   for (let i = wall.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wall[i], wall[j]] = [wall[j], wall[i]]; }
+  // 왕패 14장: 영상패 4장, 도라 표시패 5장(처음 1장 + 깡도라 4장), 뒷도라 표시패 5장
   const dead = wall.splice(wall.length - 14, 14);
   const R = {
-    wall, dead, doraInd: [dead[4]], uraInd: [dead[9]],
-    players: [0, 1, 2, 3].map(p => ({ hand: [], river: [], riichi: false, riichiDouble: false, ippatsu: false, riichiIdx: -1, furitenTemp: false, furitenRiichi: false, discards: 0 })),
-    turn: G.dealer, discards: 0, last: null, over: false, log: []
+    wall, rinshan: dead.slice(0, 4), doraInd: [dead[4]], kanDora: dead.slice(5, 9), uraInd: [dead[9]], kanUra: dead.slice(10, 14),
+    players: [0, 1, 2, 3].map(p => ({ hand: [], melds: [], river: [], riichi: false, riichiDouble: false, ippatsu: false, riichiIdx: -1, furitenTemp: false, furitenRiichi: false, discards: 0, rinshanNow: false })),
+    turn: G.dealer, discards: 0, called: false, kans: 0, last: null, over: false, log: []
   };
   for (let r = 0; r < 13; r++) for (let k = 0; k < 4; k++) R.players[(G.dealer + k) % 4].hand.push(R.wall.shift());
   R.players.forEach(p => sortIds(p.hand));
@@ -563,73 +588,83 @@ function newRound() {
 }
 
 /* ===== 패 분석 ===== */
+const isTH = k => k >= 27 || k % 9 === 0 || k % 9 === 8;
 function counts(ids) { const c = Array(34).fill(0); ids.forEach(i => c[kind(i)]++); return c; }
+function meldKinds(m) { return m.type === 'chi' ? [m.t, m.t + 1, m.t + 2] : Array(m.type === 'pon' ? 3 : 4).fill(m.t); }
+function isMenzen(p) { return G.round.players[p].melds.every(m => m.type === 'ankan'); }
+function nM(p) { return G.round.players[p].melds.length; }
 function visibleCounts(p) {
-  // 플레이어 p가 볼 수 있는 패: 자기 손패 + 모든 버림패 + 도라 표시패
+  // 플레이어 p가 볼 수 있는 패: 자기 손패 + 버림패(울어 간 패 제외) + 모든 울음 세트 + 도라 표시패
   const R = G.round, c = Array(34).fill(0);
   R.players[p].hand.forEach(i => c[kind(i)]++);
-  R.players.forEach(q => q.river.forEach(r => c[kind(r.id)]++));
+  R.players.forEach(q => { q.river.forEach(r => { if (!r.called) c[kind(r.id)]++; }); q.melds.forEach(m => meldKinds(m).forEach(k => c[k]++)); });
   R.doraInd.forEach(i => c[kind(i)]++);
   return c;
 }
-// 13장 손패의 유효패: 뽑으면 샹텐이 줄어드는 패 종류와 남은 장수
-function ukeire(c13, vis) {
-  const s0 = SH.shanten(c13); const kinds = []; let tiles = 0;
-  for (let k = 0; k < 34; k++) {
-    if (c13[k] >= 4) continue;
-    c13[k]++; const s = SH.shanten(c13); c13[k]--;
-    if (s < s0) { const left = Math.max(0, 4 - vis[k]); kinds.push({ k, left }); tiles += left; }
+// 손패의 유효패: 뽑으면 샹텐이 줄어드는 패 종류와 남은 장수
+function ukeire(c, vis, k = 0) {
+  const s0 = SH.shanten(c, k); const kinds = []; let tiles = 0;
+  for (let t = 0; t < 34; t++) {
+    if (c[t] >= 4) continue;
+    c[t]++; const s = SH.shanten(c, k); c[t]--;
+    if (s < s0) { const left = Math.max(0, 4 - vis[t]); kinds.push({ k: t, left }); tiles += left; }
   }
   return { sh: s0, kinds, tiles };
 }
-// 14장 손패에서 버릴 수 있는 패마다 평가
-function evalDiscards(p) {
-  const R = G.round, P = R.players[p], c = counts(P.hand), vis = visibleCounts(p);
+// 버릴 수 있는 패마다 평가 (forbid: 쿠이카에로 버릴 수 없는 패 종류)
+function evalDiscards(p, forbid) {
+  const R = G.round, P = R.players[p], c = counts(P.hand), vis = visibleCounts(p), k = P.melds.length;
   const seen = new Set(), out = [];
   for (const id of P.hand) {
-    const k = kind(id); const key = k + (isRed(id) ? 'r' : '');
+    const t = kind(id); const key = t + (isRed(id) ? 'r' : '');
     if (seen.has(key)) continue; seen.add(key);
-    c[k]--; const u = ukeire(c, vis); c[k]++;
-    out.push({ id, k, sh: u.sh, eff: u.tiles, kinds: u.kinds, red: isRed(id), value: tileValue(p, k, id) });
+    if (forbid && forbid.has(t)) continue;
+    c[t]--; const u = ukeire(c, vis, k); c[t]++;
+    out.push({ id, k: t, sh: u.sh, eff: u.tiles, kinds: u.kinds, red: isRed(id), value: tileValue(p, t, id) });
   }
   out.sort((a, b) => a.sh - b.sh || b.eff - a.eff || a.value - b.value || b.k - a.k);
   return out;
 }
 // 버리면 아까운 정도 (높을수록 아깝다): 도라, 적도라, 역패, 중앙 숫자
+function isYakuhai(p, k) { return k >= 31 || (k >= 27 && (k - 26 === G.wind + 1 || k - 26 === seatWind(p))); }
 function tileValue(p, k, id) {
   const R = G.round; let v = 0;
   if (R.doraInd.some(d => nextDora(kind(d)) === k)) v += 3;
   if (isRed(id)) v += 3;
-  if (k >= 31 || (k >= 27 && (k - 26 === G.wind + 1 || k - 26 === seatWind(p)))) v += 1.2;
+  if (isYakuhai(p, k)) v += 1.2;
   if (k < 27) { const r = k % 9; v += (r === 0 || r === 8) ? 0 : (r === 1 || r === 7) ? .5 : 1; }
   return v;
 }
-// 대기 패
-function waits(c13) { const w = []; for (let k = 0; k < 34; k++) { if (c13[k] >= 4) continue; c13[k]++; if (SH.shanten(c13) === -1) w.push(k); c13[k]--; } return w; }
+function waits(c, k = 0) { const w = []; for (let t = 0; t < 34; t++) { if (c[t] >= 4) continue; c[t]++; if (SH.shanten(c, k) === -1) w.push(t); c[t]--; } return w; }
 
 /* ===== 화료 판정 ===== */
-function winInput(p, winId, tsumo) {
+function winInput(p, winId, tsumo, extra = {}) {
   const R = G.round, P = R.players[p];
   const ids = tsumo ? P.hand.slice() : [...P.hand, winId];
   const hand = ids.map(kind);
+  const meldIds = P.melds.flatMap(m => m.ids);
   const red = ids.filter(isRed).length;
+  const allK = [...hand, ...P.melds.flatMap(meldKinds)];
   const doraKinds = R.doraInd.map(d => nextDora(kind(d)));
-  const dora = hand.reduce((a, k) => a + doraKinds.filter(x => x === k).length, 0);
-  const ura = P.riichi ? hand.reduce((a, k) => a + R.uraInd.map(d => nextDora(kind(d))).filter(x => x === k).length, 0) : 0;
+  const dora = allK.reduce((a, k) => a + doraKinds.filter(x => x === k).length, 0);
+  const uraKinds = R.uraInd.map(d => nextDora(kind(d)));
+  const ura = P.riichi ? allK.reduce((a, k) => a + uraKinds.filter(x => x === k).length, 0) : 0;
   return {
-    hand, red, melds: [], win: kind(winId), tsumo, riichi: P.riichi ? (P.riichiDouble ? 2 : 1) : 0, ippatsu: P.riichi && P.ippatsu,
-    last: R.wall.length === 0, first: tsumo && R.discards < 4 && P.discards === 0, round: G.wind + 1, seat: seatWind(p),
-    dora, ura, players: 4, honba: G.honba, kyotaku: G.kyotaku, rules: { kuitan: true, dbl: true, kazoe: true }
+    hand, red, melds: P.melds.map(m => ({ type: m.type, t: m.t, red: m.ids.filter(isRed).length })), win: kind(winId), tsumo,
+    riichi: P.riichi ? (P.riichiDouble ? 2 : 1) : 0, ippatsu: P.riichi && P.ippatsu,
+    rinshan: tsumo && P.rinshanNow, chankan: !!extra.chankan,
+    last: R.wall.length === 0 && !(tsumo && P.rinshanNow), first: tsumo && !R.called && R.discards < 4 && P.discards === 0 && !P.melds.length,
+    round: G.wind + 1, seat: seatWind(p), dora, ura, players: 4, honba: G.honba, kyotaku: G.kyotaku, rules: { kuitan: true, dbl: true, kazoe: true }
   };
 }
-function tryWin(p, winId, tsumo) {
-  const r = MJ.evaluate(winInput(p, winId, tsumo));
+function tryWin(p, winId, tsumo, extra) {
+  const r = MJ.evaluate(winInput(p, winId, tsumo, extra));
   return r.ok && !r.noYaku ? r : null;
 }
 function isFuriten(p) {
   const R = G.round, P = R.players[p];
   if (P.furitenTemp || P.furitenRiichi) return true;
-  const c = counts(P.hand); const w = waits(c);
+  const w = waits(counts(P.hand), P.melds.length);
   return w.some(k => P.river.some(r => kind(r.id) === k));
 }
 
@@ -641,7 +676,6 @@ function safety(p, k) {
     if (i === p || !q.riichi) return;
     let lv = 2, w = '';
     if (q.river.some(r => kind(r.id) === k)) { lv = 0; w = '현물'; }
-    else if (R.players[p].river.length && false) { }
     else if (k >= 27) {
       const seenN = visibleCounts(p)[k];
       if (seenN >= 3) { lv = 0; w = '남은 장수가 없는 자패'; } else if (seenN >= 2) { lv = 1; w = '2장 이상 보인 자패'; } else { lv = 2; w = '자패'; }
@@ -658,6 +692,185 @@ function safety(p, k) {
     if (lv > worst) { worst = lv; why = w; }
   });
   return worst < 0 ? null : { lv: worst, why };
+}
+
+/* ===== 울음 (치·퐁·깡) ===== */
+// 울었을 때 남는 역: certain(확정) / possible(가능성)
+function yakuPaths(q, handIds, melds) {
+  const certain = [], possible = [];
+  melds.forEach(m => { if (m.type !== 'chi' && isYakuhai(q, m.t)) certain.push('역패 ' + kname(m.t)); });
+  const hk = handIds.map(kind), mk = melds.flatMap(meldKinds), all = [...hk, ...mk];
+  if (melds.every(m => meldKinds(m).every(k => !isTH(k))) && hk.filter(isTH).length <= 1) possible.push('탄야오');
+  const suitCnt = [0, 0, 0]; let hon = 0; all.forEach(k => { if (k >= 27) hon++; else suitCnt[Math.floor(k / 9)]++; });
+  const main = suitCnt.indexOf(Math.max(...suitCnt));
+  const off = suitCnt.reduce((a, v, i) => a + (i === main ? 0 : v), 0);
+  const meldOff = melds.some(m => m.t < 27 && Math.floor(m.t / 9) !== main);
+  if (!meldOff && off <= 1) possible.push(hon ? '혼일색' : '청일색');
+  if (melds.every(m => m.type !== 'chi')) { const c = counts(handIds); const pairs = c.filter(v => v >= 2).length; if (pairs >= 4 - melds.length) possible.push('토이토이'); }
+  const c = counts(handIds); for (let k = 27; k < 34; k++) if (c[k] >= 2 && isYakuhai(q, k)) possible.push(kname(k) + ' 머리 → 퐁하면 역패');
+  return { certain, possible };
+}
+// 울 수 있는 방법
+function callOptions(q, id, from) {
+  const R = G.round, P = R.players[q], k = kind(id), c = counts(P.hand);
+  if (P.riichi || !R.wall.length) return null;
+  const o = { pon: c[k] >= 2, minkan: c[k] >= 3 && R.kans < 4, chi: [] };
+  if (q === (from + 1) % 4 && k < 27) {
+    const r = k % 9;
+    for (const s of [k - 2, k - 1, k]) {
+      if (s < 0 || Math.floor(s / 9) !== Math.floor(k / 9) || s % 9 > 6 || s > k || s + 2 < k) continue;
+      if ([s, s + 1, s + 2].every(t => t === k || c[t] >= 1)) o.chi.push(s);
+    }
+  }
+  return (o.pon || o.minkan || o.chi.length) ? o : null;
+}
+// 울고 나서 버릴 수 없는 패 (쿠이카에 금지)
+function kuikae(type, start, k) {
+  const f = new Set([k]);
+  if (type === 'chi') { if (k === start && start % 9 <= 5) f.add(start + 3); if (k === start + 2 && start % 9 >= 1) f.add(start - 1); }
+  return f;
+}
+function pickIds(hand, kinds) {
+  const pool = hand.slice(), out = [];
+  for (const k of kinds) {
+    // 적도라는 가능하면 손에 남겨요
+    let i = pool.findIndex(x => kind(x) === k && !isRed(x)); if (i < 0) i = pool.findIndex(x => kind(x) === k);
+    out.push(pool[i]); pool.splice(i, 1);
+  }
+  return out;
+}
+// 울었을 때의 효과 계산
+function callEval(q, id, type, start) {
+  const R = G.round, P = R.players[q], k = kind(id);
+  const need = type === 'chi' ? [start, start + 1, start + 2].filter((t, i, a) => t !== k || a.indexOf(k) !== i).filter(t => true) : Array(type === 'pon' ? 2 : 3).fill(k);
+  let needKinds = need;
+  if (type === 'chi') { needKinds = [start, start + 1, start + 2]; needKinds.splice(needKinds.indexOf(k), 1); }
+  const used = pickIds(P.hand, needKinds);
+  const rest = P.hand.filter(x => !used.includes(x));
+  const meld = { type, t: type === 'chi' ? start : k, ids: [...used, id] };
+  const melds = [...P.melds, meld];
+  const vis = visibleCounts(q); vis[k]++;
+  const shBefore = SH.shanten(counts(P.hand), P.melds.length);
+  const c = counts(rest), kk = melds.length;
+  let best = null;
+  if (type === 'minkan') { const u = ukeire(c, vis, kk); best = { sh: u.sh, eff: u.tiles, id: null }; }
+  else {
+    const f = kuikae(type, start, k);
+    const seen = new Set();
+    for (const x of rest) { const t = kind(x); if (f.has(t) || seen.has(t)) continue; seen.add(t); c[t]--; const u = ukeire(c, vis, kk); c[t]++; if (!best || u.sh < best.sh || (u.sh === best.sh && u.tiles > best.eff)) best = { sh: u.sh, eff: u.tiles, id: x }; }
+    if (!best) best = { sh: 9, eff: 0, id: null };
+  }
+  const yaku = yakuPaths(q, best.id != null ? rest.filter(x => x !== best.id) : rest, melds);
+  const curEff = (() => { if (P.hand.length % 3 !== 1) return 0; const v2 = visibleCounts(q); return ukeire(counts(P.hand), v2, P.melds.length).tiles; })();
+  return { type, start, used, shBefore, shAfter: best.sh, eff: best.eff, curEff, discard: best.id, yaku, menzenLost: isMenzen(q) };
+}
+// 봇이 울지 말지
+function botCallDecision(q, id, from) {
+  const R = G.round, o = callOptions(q, id, from); if (!o) return null;
+  const st = STYLE[q];
+  const others = R.players.some((x, i) => i !== q && x.riichi);
+  const cands = [];
+  if (o.pon) cands.push(callEval(q, id, 'pon'));
+  o.chi.forEach(s => cands.push(callEval(q, id, 'chi', s)));
+  let best = null;
+  for (const e of cands) {
+    if (others && e.shBefore >= 2) continue;
+    if (e.shBefore === 0) continue;
+    const certain = e.yaku.certain.length > 0;
+    const flush = e.yaku.possible.some(x => x === '혼일색' || x === '청일색');
+    const tan = e.yaku.possible.includes('탄야오');
+    let ok;
+    if (st === 'defense') ok = certain;
+    else if (st === 'value') ok = certain || flush;
+    else ok = certain || flush || tan;
+    if (!ok) continue;
+    const gain = e.shAfter < e.shBefore || (certain && e.type === 'pon' && e.shAfter <= e.shBefore);
+    if (!gain) continue;
+    if (!best || e.shAfter < best.shAfter || (e.shAfter === best.shAfter && e.eff > best.eff)) best = e;
+  }
+  return best;
+}
+// 사람에게 보여 줄 울음 추천 (속공형 봇과 같은 기준 + 설명)
+function adviseCall(e) {
+  const certain = e.yaku.certain.length > 0;
+  const flush = e.yaku.possible.some(x => x === '혼일색' || x === '청일색');
+  const tan = e.yaku.possible.includes('탄야오');
+  const yakuOk = certain || flush || tan;
+  const others = G.round.players.some((x, i) => i !== 0 && x.riichi);
+  let rec = false, why = '';
+  if (e.shBefore === 0) why = '이미 텐파이라 울 필요가 없어요.';
+  else if (!yakuOk) why = '울고 나면 남는 역이 없어서 화료할 수 없게 될 수 있어요.';
+  else if (!(e.shAfter < e.shBefore || (certain && e.type === 'pon'))) why = '울어도 텐파이까지 빨라지지 않아요.';
+  else if (others && e.shBefore >= 2) why = '상대가 리치 중인데 아직 멀어서, 울어서 손을 좁히기보다 수비가 나아요.';
+  else { rec = true; why = certain ? `${J(e.yaku.certain.join(', '), '이')} 확정되고 속도도 빨라져요.` : `${J(flush ? '혼일색·청일색' : '탄야오(쿠이탕)', '을')} 노릴 수 있고 속도가 빨라져요.`; }
+  return { rec, why, yakuOk };
+}
+function execCall(q, e, id, from) {
+  const R = G.round, P = R.players[q], k = kind(id);
+  e.used.forEach(x => P.hand.splice(P.hand.indexOf(x), 1));
+  const meld = { type: e.type, t: e.type === 'chi' ? e.start : k, ids: [...e.used, id], from };
+  P.melds.push(meld);
+  const fr = R.players[from]; fr.river[fr.river.length - 1].called = true;
+  R.called = true; R.players.forEach(x => x.ippatsu = false);
+  const NM = { pon: '퐁', chi: '치', minkan: '깡' };
+  log(`<b>${NAMES[q]}: ${NM[e.type]}</b> ${meldKinds(meld).map(kname).join('')} (← ${NAMES[from]})`);
+  if (e.type === 'minkan') { const d = kanAfter(q); return { q, mode: 'rinshan', drawn: d }; }
+  return { q, mode: 'called', forbid: kuikae(e.type, e.start, k) };
+}
+// 깡 뒤처리: 깡도라를 넘기고 영상패를 뽑아요
+function kanAfter(p) {
+  const R = G.round, P = R.players[p];
+  R.kans++;
+  if (R.kanDora.length) { R.doraInd.push(R.kanDora.shift()); R.uraInd.push(R.kanUra.shift()); }
+  R.players.forEach(x => x.ippatsu = false);
+  const id = R.rinshan.shift(); R.wall.pop();
+  P.hand.push(id); R.drawnId = id; P.rinshanNow = true;
+  log(`${NAMES[p]}: 영상패를 뽑았어요 · 새 도라 표시패 ${tname(R.doraInd[R.doraInd.length - 1])}`);
+  return id;
+}
+// 내 차례에 할 수 있는 깡 (안깡·가깡)
+function kanOptions(p, drawn) {
+  const R = G.round, P = R.players[p], out = [];
+  if (R.kans >= 4 || !R.wall.length || !R.rinshan.length) return out;
+  const c = counts(P.hand);
+  for (let k = 0; k < 34; k++) {
+    if (c[k] !== 4) continue;
+    if (P.riichi) {
+      // 리치 중에는 방금 뽑은 패로만, 대기가 바뀌지 않을 때만 안깡할 수 있어요
+      if (drawn == null || kind(drawn) !== k) continue;
+      const before = counts(P.hand.filter(x => x !== drawn)), wb = waits(before, P.melds.length).join();
+      const after = counts(P.hand.filter(x => kind(x) !== k)), wa = waits(after, P.melds.length + 1).join();
+      if (wb !== wa || !wa) continue;
+    }
+    out.push({ type: 'ankan', k });
+  }
+  if (!P.riichi) P.melds.forEach((m, i) => { if (m.type === 'pon' && c[m.t] >= 1) out.push({ type: 'kakan', k: m.t, mi: i }); });
+  return out;
+}
+async function doKan(p, a) {
+  const R = G.round, P = R.players[p];
+  if (a.type === 'ankan') {
+    const ids = P.hand.filter(x => kind(x) === a.k);
+    ids.forEach(x => P.hand.splice(P.hand.indexOf(x), 1));
+    P.melds.push({ type: 'ankan', t: a.k, ids, from: p });
+    log(`<b>${NAMES[p]}: 안깡</b> ${kname(a.k)}`);
+  } else {
+    const id = P.hand.find(x => kind(x) === a.k);
+    log(`<b>${NAMES[p]}: 가깡</b> ${kname(a.k)}`);
+    // 창깡: 가깡한 패로 론할 수 있는 사람이 있는지
+    for (let s = 1; s < 4; s++) {
+      const q = (p + s) % 4;
+      if (!tryWin(q, id, false, { chankan: true }) || isFuriten(q)) continue;
+      let yes = true;
+      if (q === 0) { const v = await ask('ron', { from: p, tile: id, chankan: true }); yes = v.ron; if (!yes) { R.players[0].furitenTemp = true; if (R.players[0].riichi) R.players[0].furitenRiichi = true; } }
+      if (yes) { await win(q, id, false, p, { chankan: true }); return { end: true }; }
+    }
+    P.hand.splice(P.hand.indexOf(id), 1);
+    const m = P.melds[a.mi]; m.type = 'minkan'; m.ids.push(id);
+  }
+  R.called = true;
+  const d = kanAfter(p);
+  return { drawn: d };
 }
 
 /* ===== 그리기 ===== */
@@ -685,6 +898,17 @@ function riverEl(p) {
   });
   return d;
 }
+function meldsEl(p, cls) {
+  const P = G.round.players[p];
+  const d = document.createElement('div'); d.className = cls || 'mlds';
+  P.melds.forEach(m => {
+    const g = document.createElement('span'); g.className = 'mg';
+    const ids = m.ids.slice(); sortIds(ids);
+    ids.forEach((id, j) => g.appendChild(m.type === 'ankan' && (j === 0 || j === 3) ? tileFor(-1) : tileFor(id, { cls: id === m.ids[m.ids.length - 1] && m.type !== 'ankan' ? 'cl' : '' })));
+    d.appendChild(g);
+  });
+  return d;
+}
 function renderSeats() {
   const R = G.round, box = $('#seats'); box.innerHTML = '';
   // 2×2: [상가 | 대면] / [나 | 하가] — 차례(나→하가→대면→상가)가 한 바퀴로 이어져요
@@ -692,6 +916,7 @@ function renderSeats() {
     const s = document.createElement('div'); s.className = 'seat' + (R.turn === p && !R.over ? ' turn' : '') + (p === 0 ? ' mine' : '');
     s.innerHTML = seatHead(p);
     s.appendChild(riverEl(p));
+    if (p && R.players[p].melds.length) s.appendChild(meldsEl(p));
     box.appendChild(s);
   });
 }
@@ -703,18 +928,21 @@ function renderHand() {
   const drawn = R.drawnId != null && R.turn === 0 ? R.drawnId : null;
   const ids = P.hand.filter(id => id !== drawn);
   sortIds(ids);
+  const forbid = myTurn && UI.opts.forbid;
   const add = (id, gap) => {
     if (gap) { const g = document.createElement('span'); g.className = 'gap'; h.appendChild(g); }
     let cls = '';
     if (selected === id) cls += ' sel';
     if (myTurn && P.riichi && id !== drawn) cls += ' dis';
     if (UI.riichiSel && !UI.riichiOk.has(id)) cls += ' dis';
+    if (forbid && forbid.has(kind(id))) cls += ' dis';
     if (CFG.learn && myTurn && recId && kind(recId.id) === kind(id) && isRed(recId.id) === isRed(id)) cls += ' rec';
     if (CFG.learn) { const s = safety(0, kind(id)); if (s) cls += s.lv === 0 ? ' safe' : s.lv === 2 ? ' danger' : ''; }
     h.appendChild(tileFor(id, { cls: cls.trim(), on: () => onTile(id) }));
   };
   ids.forEach(id => add(id, false));
   if (drawn != null) add(drawn, true);
+  if (P.melds.length) h.appendChild(meldsEl(0, 'mlds me-m'));
 }
 function log(html, coach) {
   const R = G.round; R.log.unshift({ html, coach: !!coach });
@@ -722,7 +950,7 @@ function log(html, coach) {
 }
 function renderLog() {
   const R = G.round; const el = $('#log');
-  el.innerHTML = R.log.filter(l => CFG.learn || !l.coach).slice(0, 80).map(l => `<div class="${l.coach ? 'c' : ''}">${l.html}</div>`).join('') || '<div>패를 나눴어요.</div>';
+  el.innerHTML = R.log.filter(l => CFG.learn || !l.coach).slice(0, 120).map(l => `<div class="${l.coach ? 'c' : ''}">${l.html}</div>`).join('') || '<div>패를 나눴어요.</div>';
 }
 function render() { renderInfo(); renderSeats(); renderHand(); renderActs(); renderCoach(); $('#learnBtn').classList.toggle('on', CFG.learn); }
 
@@ -735,50 +963,87 @@ function renderActs() {
   const msg = t => a.insertAdjacentHTML('beforeend', `<span class="msg">${t}</span>`);
   if (UI.mode === 'discard') {
     if (UI.opts.tsumo) btn('쯔모', 'pri', () => done({ type: 'tsumo' }));
+    (UI.opts.kans || []).forEach(k => btn(`${k.type === 'ankan' ? '안깡' : '가깡'} ${kname(k.k)}`, 'gold', () => done(k)));
     if (UI.opts.riichi && !UI.riichiSel) btn('리치', 'gold', () => { UI.riichiSel = true; selected = null; render(); });
     if (UI.riichiSel) { btn('리치 취소', '', () => { UI.riichiSel = false; render(); }); msg('리치하며 버릴 패를 고르세요 (텐파이가 유지되는 패만 밝게 보여요).'); }
-    else msg(R.players[0].riichi ? '리치 중이에요. 뽑은 패를 버려요.' : selected != null ? `${tname(selected)}를 한 번 더 누르면 버려요.` : '버릴 패를 누르세요. 한 번 더 누르면 버려요.');
+    else msg(R.players[0].riichi ? '리치 중이에요. 뽑은 패를 버려요.' : selected != null ? `${J(tname(selected), '를')} 한 번 더 누르면 버려요.` : UI.opts.forbid ? '울었으니 패를 하나 버리세요. 방금 운 패와 같은 패는 버릴 수 없어요.' : '버릴 패를 누르세요. 한 번 더 누르면 버려요.');
   } else if (UI.mode === 'ron') {
     btn('론', 'pri', () => done({ ron: true }));
     btn('넘기기', '', () => done({ ron: false }));
-    msg(`${NAMES[UI.opts.from]}의 ${tname(UI.opts.tile)}로 화료할 수 있어요.`);
-  } else if (UI.mode === 'next') {
-    btn(G.over ? '새 게임' : '다음 국', 'gold', () => done({}));
+    msg(`${NAMES[UI.opts.from]}의 ${J(tname(UI.opts.tile), '로')} ${UI.opts.chankan ? '창깡' : '화료'}할 수 있어요.`);
+  } else if (UI.mode === 'call') {
+    const o = UI.opts.opts, k = kind(UI.opts.tile);
+    const tb = (t, ks, v) => { const b = document.createElement('button'); b.className = 'gold'; b.innerHTML = t + callTiles(ks, UI.opts.tile); b.onclick = () => done(v); a.appendChild(b); };
+    if (o.pon) tb('퐁', [k, k, k], { type: 'pon' });
+    if (o.minkan) tb('깡', [k, k, k, k], { type: 'minkan' });
+    o.chi.forEach(s => tb('치', [s, s + 1, s + 2], { type: 'chi', start: s }));
+    btn('넘기기', '', () => done({ type: null }));
+    msg(`${NAMES[UI.opts.from]}의 ${J(tname(UI.opts.tile), '를')} 울 수 있어요.`);
   } else {
     msg(R.over ? '' : R.turn === 0 ? '' : `${NAMES[R.turn]} 차례…`);
   }
 }
-function ask(mode, opts) { return new Promise(res => { UI.mode = mode; UI.opts = opts || {}; UI.resolve = res; selected = null; render(); }); }
+function ask(mode, opts) { return new Promise(res => { UI.mode = mode; UI.opts = opts || {}; UI.resolve = res; selected = null; if (mode === 'call') computeCallCoach(); render(); }); }
 function done(v) { const r = UI.resolve; UI.resolve = null; UI.mode = 'wait'; UI.riichiSel = false; selected = null; if (r) r(v); render(); }
 function onTile(id) {
   if (UI.mode !== 'discard') return;
   const R = G.round, P = R.players[0];
   if (P.riichi && id !== R.drawnId) return;
   if (UI.riichiSel && !UI.riichiOk.has(id)) return;
+  if (UI.opts.forbid && UI.opts.forbid.has(kind(id))) return;
   if (selected === id || P.riichi) { done({ type: 'discard', id, riichi: UI.riichiSel }); return; }
   selected = id; renderHand(); renderActs(); renderCoach();
 }
 
+// 울음 버튼·해설에 패 모양으로 보여 줘요 (운 패는 실제 패 그대로)
+function callTiles(ks, calledId) {
+  let usedCalled = false;
+  return '<span class="ct">' + ks.map(k => { if (!usedCalled && k === kind(calledId)) { usedCalled = true; return tileFor(calledId).outerHTML; } return tileEl(k, false).outerHTML; }).join('') + '</span>';
+}
+
 /* ===== 학습 모드 코치 ===== */
-function computeCoach() {
-  const R = G.round, P = R.players[0];
+let callCoach = null;
+function computeCoach(forbid) {
+  const R = G.round;
   if (!CFG.learn || R.turn !== 0 || UI.mode !== 'discard') { coachData = null; return; }
-  const list = evalDiscards(0);
-  coachData = { list };
+  coachData = { list: evalDiscards(0, forbid) };
+}
+function computeCallCoach() {
+  callCoach = null;
+  if (!CFG.learn) return;
+  const o = UI.opts.opts, id = UI.opts.tile, list = [];
+  if (o.pon) list.push(callEval(0, id, 'pon'));
+  if (o.minkan) list.push(callEval(0, id, 'minkan'));
+  o.chi.forEach(s => list.push(callEval(0, id, 'chi', s)));
+  list.forEach(e => e.adv = adviseCall(e));
+  callCoach = list;
 }
 function renderCoach() {
   const box = $('#coach');
   if (!CFG.learn) { box.innerHTML = ''; return; }
   const R = G.round, P = R.players[0];
+  const shTxt = s => s === 0 ? '텐파이' : s === -1 ? '화료' : `텐파이까지 ${s}단계`;
+  if (UI.mode === 'call' && callCoach) {
+    const NM = { pon: '퐁', minkan: '깡', chi: '치' };
+    const anyRec = callCoach.find(e => e.adv.rec && e.type !== 'minkan');
+    const k0 = kind(UI.opts.tile);
+    let h = `<div class="coach"><h3>학습 모드 · 울지 말지 <span class="tag">${anyRec ? '추천: ' + NM[anyRec.type] + callTiles(anyRec.type === 'chi' ? [anyRec.start, anyRec.start + 1, anyRec.start + 2] : [k0, k0, k0], UI.opts.tile) : '추천: 넘기기'}</span></h3>`;
+    callCoach.forEach(e => {
+      const k0 = kind(UI.opts.tile), lbl = NM[e.type] + callTiles(e.type === 'chi' ? [e.start, e.start + 1, e.start + 2] : Array(e.type === 'pon' ? 3 : 4).fill(k0), UI.opts.tile);
+      const y = e.yaku.certain.length ? `<span class="tag s">${e.yaku.certain.join(', ')}</span>` : e.yaku.possible.length ? `<span class="tag">${e.yaku.possible.slice(0, 2).join(' · ')} 가능</span>` : '<span class="tag d">남는 역 없음</span>';
+      h += `<div class="row"><div><b>${lbl}</b> ${y}<div class="tip">${shTxt(e.shBefore)} → ${shTxt(e.shAfter)} · 유효패 ${e.eff}장${e.discard != null ? ` (버릴 패 ${tname(e.discard)})` : ''}<br>${e.adv.why}</div></div></div>`;
+    });
+    if (callCoach.some(e => e.menzenLost)) h += `<div class="tip" style="margin-top:4px">💡 울면 멘젠이 깨져서 리치·핀후·멘젠쯔모·이페이코를 쓸 수 없고, 혼일색 같은 역은 1판 줄어요.</div>`;
+    box.innerHTML = h + '</div>';
+    return;
+  }
   if (UI.mode !== 'discard' || !coachData) {
-    // 남의 차례: 리치한 상대가 있으면 안전패 안내
     const rch = R.players.map((q, i) => q.riichi && i ? NAMES[i] : null).filter(Boolean);
-    box.innerHTML = rch.length && !R.over ? `<div class="coach"><h3>수비 안내</h3><div class="tip">${rch.join(', ')}이(가) 리치 중이에요. 손패 위의 <span style="color:var(--ok)">초록 점</span>은 현물·남은 장수가 없는 자패처럼 안전한 패, <span style="color:var(--red2)">빨간 점</span>은 위험한 패예요. 텐파이가 멀면 안전한 패부터 버리는 것(베타오리)도 좋은 선택이에요.</div></div>` : `<div class="coach"><h3>학습 모드</h3><div class="tip">${R.over ? '이번 국이 끝났어요.' : '다른 사람 차례예요.'} 내 차례가 되면 추천 버릴 패와 그 이유가 여기에 나와요.</div></div>`;
+    box.innerHTML = rch.length && !R.over ? `<div class="coach"><h3>수비 안내</h3><div class="tip">${J(rch.join(', '), '이')} 리치 중이에요. 손패 위의 <span style="color:var(--ok)">초록 점</span>은 현물·남은 장수가 없는 자패처럼 안전한 패, <span style="color:var(--red2)">빨간 점</span>은 위험한 패예요. 텐파이가 멀면 안전한 패부터 버리는 것(베타오리)도 좋은 선택이에요.</div></div>` : `<div class="coach"><h3>학습 모드</h3><div class="tip">${R.over ? '이번 국이 끝났어요.' : '다른 사람 차례예요.'} 내 차례가 되면 추천 버릴 패와 그 이유가, 상대가 버린 패를 울 수 있으면 울지 말지가 여기에 나와요.</div></div>`;
     return;
   }
   const L = coachData.list;
   const best = L[0];
-  const shTxt = s => s === 0 ? '텐파이' : s === -1 ? '화료' : `텐파이까지 ${s}단계`;
   let h = `<div class="coach"><h3>학습 모드 · 추천 버릴 패</h3>`;
   const rows = L.filter((c, i) => i < 3 || c.id === selected);
   const seenIds = new Set();
@@ -789,21 +1054,22 @@ function renderCoach() {
     const waitTxt = c.sh === 0 ? ` · 대기 ${c.kinds.map(x => kname(x.k) + ' ' + x.left + '장').join(', ')}` : ` · 유효패 ${c.kinds.length}종 ${c.eff}장`;
     h += `<div class="row">${tileFor(c.id).outerHTML}<div><b>${tname(c.id)}</b> ${c === best ? '<span class="tag">추천</span>' : ''} ${c.id === selected ? '<span class="tag">선택</span>' : ''} ${tag}<div class="tip">${shTxt(c.sh)}${waitTxt}</div></div></div>`;
   });
-  // 이유 설명
   const tips = [];
+  if (UI.opts.kans && UI.opts.kans.length) tips.push(`깡을 하면 영상패를 한 장 더 뽑고 도라가 하나 늘어나요. 다만 ${UI.opts.kans[0].type === 'ankan' ? '안깡은 멘젠이 유지되지만' : '가깡은'} 상대에게도 도라가 늘어나요.`);
   if (best) {
-    if (best.k >= 27 && best.value < 1) tips.push(`${kname(best.k)}는 역이 안 되는 자패라 다른 패와 이어지지 않아요. 쓸모가 적은 패부터 버리는 게 기본이에요.`);
+    if (best.k >= 27 && best.value < 1) tips.push(`${J(kname(best.k), '는')} 역이 안 되는 자패라 다른 패와 이어지지 않아요. 쓸모가 적은 패부터 버리는 게 기본이에요.`);
     else if (best.k < 27 && (best.k % 9 === 0 || best.k % 9 === 8)) tips.push(`끝패(1·9)는 이어질 수 있는 숫자가 한쪽뿐이라 중앙 숫자보다 쓸모가 적어요.`);
-    if (best.sh === 0 && P.riichi === false) {
-      const menzen = true;
-      const anyYaku = best.kinds.some(x => { const tmp = P.hand.filter(i => i !== best.id); return x.left >= 0 && (() => { const save = P.hand; P.hand = tmp; const r = tryWin(0, x.k * 4, false); P.hand = save; return !!r; })(); });
-      tips.push(anyYaku ? '버리면 텐파이예요. 역이 있어서 리치 없이도 론할 수 있지만, 리치를 걸면 1판이 늘고 뒷도라도 노릴 수 있어요.' : '버리면 텐파이예요. 지금은 역이 없어서 <b>리치를 걸어야</b> 론으로 화료할 수 있어요.');
+    if (best.sh === 0 && !P.riichi) {
+      const tmp = P.hand.filter(i => i !== best.id), save = P.hand;
+      P.hand = tmp; const anyYaku = best.kinds.some(x => !!tryWin(0, x.k * 4 + 3, false)); P.hand = save;
+      if (isMenzen(0)) tips.push(anyYaku ? '버리면 텐파이예요. 역이 있어서 리치 없이도 론할 수 있지만, 리치를 걸면 1판이 늘고 뒷도라도 노릴 수 있어요.' : '버리면 텐파이예요. 지금은 역이 없어서 <b>리치를 걸어야</b> 론으로 화료할 수 있어요.');
+      else tips.push(anyYaku ? '버리면 텐파이예요. 울었기 때문에 리치는 못 하고, 남은 역으로 화료해요.' : '버리면 텐파이지만 <b>역이 없어서</b> 이 대기로는 화료할 수 없어요. 역을 만들 수 있는 쪽으로 바꿔 보세요.');
     }
     const second = L[1];
     if (second && second.sh === best.sh && best.eff - second.eff >= 4) tips.push(`2위(${tname(second.id)})보다 유효패가 ${best.eff - second.eff}장 많아요.`);
   }
   const rch = R.players.map((q, i) => q.riichi && i ? NAMES[i] : null).filter(Boolean);
-  if (rch.length) {
+  if (rch.length && best) {
     const safeBest = L.slice().sort((a, b) => (safety(0, a.k) || { lv: 3 }).lv - (safety(0, b.k) || { lv: 3 }).lv || a.sh - b.sh || b.eff - a.eff)[0];
     tips.push(`${rch.join(', ')} 리치 중. 내가 ${best.sh >= 2 ? '텐파이에서 멀어서' : '텐파이에 가깝지만'} ${best.sh >= 2 ? `안전한 패(${tname(safeBest.id)})를 먼저 버리는 수비도 생각해 보세요.` : '위험한 패를 버릴 땐 내 점수와 상대 점수를 함께 따져 보세요.'}`);
   }
@@ -812,43 +1078,54 @@ function renderCoach() {
 }
 
 /* ===== 진행 ===== */
-async function drawTile(p) {
+function drawTile(p) {
   const R = G.round;
   if (!R.wall.length) return null;
-  const id = R.wall.shift(); R.players[p].hand.push(id); R.drawnId = id; return id;
+  const id = R.wall.shift(); R.players[p].hand.push(id); R.drawnId = id; R.players[p].rinshanNow = false; return id;
 }
 function canRiichi(p) {
   const R = G.round, P = R.players[p];
-  if (P.riichi || G.scores[p] < 1000 || R.wall.length < 4) return false;
-  const c = counts(P.hand);
+  if (P.riichi || !isMenzen(p) || G.scores[p] < 1000 || R.wall.length < 4) return false;
+  const c = counts(P.hand), k = P.melds.length;
   const ok = new Set();
-  P.hand.forEach(id => { c[kind(id)]--; if (SH.shanten(c) === 0) ok.add(id); c[kind(id)]++; });
+  P.hand.forEach(id => { c[kind(id)]--; if (SH.shanten(c, k) === 0) ok.add(id); c[kind(id)]++; });
   return ok.size ? ok : false;
 }
-async function humanTurn(drawn) {
+async function humanTurn(drawn, forbid) {
   const R = G.round, P = R.players[0];
-  const win = tryWin(0, drawn, true);
-  const rOk = canRiichi(0);
+  if (forbid && P.hand.every(x => forbid.has(kind(x)))) forbid = null;
+  const win = drawn != null ? tryWin(0, drawn, true) : null;
+  const rOk = drawn != null ? canRiichi(0) : false;
+  const kans = drawn != null ? kanOptions(0, drawn) : [];
   UI.riichiOk = rOk || new Set();
-  UI.mode = 'discard'; computeCoach();
-  if (P.riichi && !win) { await sleep(Math.min(delay(), 500)); return { type: 'discard', id: drawn }; }
-  const v = await ask('discard', { tsumo: !!win, riichi: !!rOk });
-  return v;
+  UI.mode = 'discard'; UI.opts = { forbid }; computeCoach(forbid);
+  if (P.riichi && !win && !kans.length) { await sleep(Math.min(delay(), 500)); return { type: 'discard', id: drawn }; }
+  return await ask('discard', { tsumo: !!win, riichi: !!rOk, kans, forbid });
 }
-function botTurn(p, drawn) {
+function botTurn(p, drawn, forbid) {
   const R = G.round, P = R.players[p];
-  if (tryWin(p, drawn, true)) return { type: 'tsumo' };
-  if (P.riichi) return { type: 'discard', id: drawn };
-  const list = evalDiscards(p);
+  if (drawn != null && tryWin(p, drawn, true)) return { type: 'tsumo' };
   const others = R.players.some((q, i) => i !== p && q.riichi);
   const style = STYLE[p];
+  if (drawn != null) {
+    const sh0 = SH.shanten(counts(P.hand.filter(x => x !== drawn)), P.melds.length);
+    for (const k of kanOptions(p, drawn)) {
+      if (others && style === 'defense') break;
+      const rest = P.hand.filter(x => kind(x) !== k.k || (k.type === 'kakan' && x !== P.hand.find(y => kind(y) === k.k)));
+      const after = k.type === 'ankan' ? counts(P.hand.filter(x => kind(x) !== k.k)) : counts(P.hand.filter(x => x !== P.hand.find(y => kind(y) === k.k)));
+      const sh1 = SH.shanten(after, P.melds.length + (k.type === 'ankan' ? 1 : 0));
+      if (P.riichi || sh1 <= sh0) return k;
+    }
+  }
+  if (P.riichi) return { type: 'discard', id: drawn };
+  if (forbid && P.hand.every(x => forbid.has(kind(x)))) forbid = null;
+  const list = evalDiscards(p, forbid);
+  if (!list.length) return { type: 'discard', id: P.hand[P.hand.length - 1] };
   let choice = list[0];
   if (others) {
     const sh = list[0].sh;
     const foldAt = style === 'defense' ? 1 : style === 'speed' ? 3 : 2;
-    if (sh >= foldAt) {
-      choice = list.slice().sort((a, b) => (safety(p, a.k) || { lv: 3 }).lv - (safety(p, b.k) || { lv: 3 }).lv || a.sh - b.sh || b.eff - a.eff)[0];
-    }
+    if (sh >= foldAt) choice = list.slice().sort((a, b) => (safety(p, a.k) || { lv: 3 }).lv - (safety(p, b.k) || { lv: 3 }).lv || a.sh - b.sh || b.eff - a.eff)[0];
   }
   let riichi = false;
   if (choice.sh === 0 && canRiichi(p) && choice.eff > 0) {
@@ -860,36 +1137,78 @@ function botTurn(p, drawn) {
   }
   return { type: 'discard', id: choice.id, riichi };
 }
+// 버린 패를 누가 울지 정해요 (퐁·깡이 치보다 먼저)
+async function resolveCalls(p, id) {
+  const R = G.round;
+  if (!R.wall.length) return null;
+  let botPon = null;
+  for (let s = 1; s < 4; s++) {
+    const q = (p + s) % 4; if (q === 0 || R.players[q].riichi) continue;
+    const d = botCallDecision(q, id, p);
+    if (d && d.type === 'pon') { botPon = { q, d }; break; }
+  }
+  const hopt = p !== 0 ? callOptions(0, id, p) : null;
+  if (hopt && !(botPon && !hopt.pon && !hopt.minkan)) {
+    const v = await ask('call', { tile: id, from: p, opts: hopt });
+    const advice = CFG.learn && callCoach ? callCoach.find(e => e.adv.rec && e.type !== 'minkan') : null;
+    if (v.type) {
+      if (v.type === 'chi' && botPon) { log(`${NAMES[botPon.q]}의 퐁이 치보다 먼저라서 치는 무효가 됐어요.`, true); }
+      else {
+        const e = callEval(0, id, v.type, v.start);
+        if (CFG.learn) { const a = adviseCall(e); log(a.rec ? `👍 ${a.why}` : `울었어요. 참고: ${a.why}`, true); }
+        return execCall(0, e, id, p);
+      }
+    } else if (CFG.learn) {
+      log(advice ? `넘겼어요. 참고로 이번에는 우는 쪽을 추천했어요: ${advice.adv.why}` : '👍 넘긴 선택이 추천과 같아요. 멘젠을 지키면 리치로 역을 만들 수 있어요.', true);
+    }
+  }
+  if (botPon) return execCall(botPon.q, botPon.d, id, p);
+  const n = (p + 1) % 4;
+  if (n !== 0 && !R.players[n].riichi) {
+    const d = botCallDecision(n, id, p);
+    if (d && d.type === 'chi') return execCall(n, d, id, p);
+  }
+  return null;
+}
 
 async function playRound() {
-  newRound(); const R = G.round; selected = null; coachData = null;
+  newRound(); const R = G.round; selected = null; coachData = null; callCoach = null;
   render();
   log(`<b>${WIND[G.wind]} ${G.kyoku + 1}국 ${G.honba}본장</b> 시작 · 오야 ${NAMES[G.dealer]} · 도라 ${kname(nextDora(kind(R.doraInd[0])))}`);
-  if (CFG.learn) log(`도라 표시패가 ${tname(R.doraInd[0])}라서 그다음 패인 ${kname(nextDora(kind(R.doraInd[0])))}가 도라예요. 손에 있으면 1장마다 1판씩 더해져요.`, true);
-  let p = G.dealer;
+  if (CFG.learn) log(`도라 표시패가 ${J(tname(R.doraInd[0]), '라서')} 그다음 패인 ${J(kname(nextDora(kind(R.doraInd[0]))), '가')} 도라예요. 손에 있으면 1장마다 1판씩 더해져요.`, true);
+  let p = G.dealer, mode = 'draw', pending = null, forbid = null;
   while (true) {
     R.turn = p;
-    const drawn = await drawTile(p);
-    if (drawn == null) return ryuukyoku();
-    render();
-    let act;
-    if (p === 0) act = await humanTurn(drawn);
-    else { await sleep(delay()); act = botTurn(p, drawn); }
-    if (act.type === 'tsumo') return win(p, drawn, true, null);
-    // 버림
     const P = R.players[p];
+    let drawn = null;
+    if (mode === 'draw') { drawn = drawTile(p); if (drawn == null) return ryuukyoku(); }
+    else if (mode === 'rinshan') drawn = pending;
+    else R.drawnId = null;
+    let act;
+    while (true) {
+      render();
+      if (p === 0) act = await humanTurn(drawn, forbid);
+      else { await sleep(delay()); act = botTurn(p, drawn, forbid); }
+      if (act.type === 'tsumo') return win(p, drawn, true, null);
+      if (act.type === 'ankan' || act.type === 'kakan') {
+        const r = await doKan(p, act); if (r.end) return;
+        drawn = r.drawn; forbid = null; continue;
+      }
+      break;
+    }
+    forbid = null;
     const id = act.id;
     if (p === 0 && CFG.learn && coachData) {
       const best = coachData.list[0], mine = coachData.list.find(c => kind(c.id) === kind(id));
       if (best && mine && !P.riichi) {
         if (mine.sh === best.sh && mine.eff === best.eff) log(`👍 ${tname(id)} — 추천과 같은 선택이에요.`, true);
-        else if (mine.sh > best.sh) log(`${tname(id)}를 버려서 텐파이에서 한 단계 멀어졌어요. 추천은 ${tname(best.id)}였어요.`, true);
+        else if (mine.sh > best.sh) log(`${J(tname(id), '를')} 버려서 텐파이에서 한 단계 멀어졌어요. 추천은 ${tname(best.id)}였어요.`, true);
         else log(`${tname(id)} — 추천(${tname(best.id)})보다 유효패가 ${best.eff - mine.eff}장 적어요.${(safety(0, kind(id)) || {}).lv === 0 ? ' 다만 안전한 패라 수비로는 좋은 선택이에요.' : ''}`, true);
       }
     }
     P.hand.splice(P.hand.indexOf(id), 1); sortIds(P.hand);
     const tg = id === R.drawnId;
-    R.drawnId = null;
+    R.drawnId = null; P.rinshanNow = false;
     const declaring = act.riichi && !P.riichi;
     P.river.push({ id, tg });
     if (declaring) P.riichiIdx = P.river.length - 1;
@@ -904,18 +1223,21 @@ async function playRound() {
       const q = (p + k) % 4;
       const res = tryWin(q, id, false);
       if (!res) continue;
-      if (isFuriten(q)) { if (q === 0 && CFG.learn) log(`${tname(id)}는 내 대기패지만 <b>후리텐</b>이라 론할 수 없어요. 내가 이미 버린 패를 기다리면 론이 안 되고 쯔모로만 화료할 수 있어요.`, true); continue; }
+      if (isFuriten(q)) { if (q === 0 && CFG.learn) log(`${J(tname(id), '는')} 내 대기패지만 <b>후리텐</b>이라 론할 수 없어요. 내가 이미 버린 패를 기다리면 론이 안 되고 쯔모로만 화료할 수 있어요.`, true); continue; }
       let yes = true;
       if (q === 0) { const v = await ask('ron', { from: p, tile: id }); yes = v.ron; if (!yes) { R.players[0].furitenTemp = true; if (R.players[0].riichi) R.players[0].furitenRiichi = true; } }
       if (yes) return win(q, id, false, p);
     }
     if (declaring) {
-      P.riichi = true; P.ippatsu = true; P.riichiDouble = R.discards <= 4 && P.discards === 1;
+      P.riichi = true; P.ippatsu = true; P.riichiDouble = !R.called && R.discards <= 4 && P.discards === 1;
       G.scores[p] -= 1000; G.kyotaku++;
-      if (CFG.learn) log(p === 0 ? '리치를 걸었어요. 이제 손패를 바꿀 수 없고, 뽑은 패를 그대로 버려요. 다음 내 차례 전까지 화료하면 일발(1판)이 붙어요.' : `${NAMES[p]}이(가) 리치했어요. 리치 선언 패와 그 전에 버린 패는 그 사람에게 론당하지 않는 안전한 패(현물)예요. 손패 위 점을 참고하세요.`, true);
+      if (CFG.learn) log(p === 0 ? '리치를 걸었어요. 이제 손패를 바꿀 수 없고, 뽑은 패를 그대로 버려요. 다음 내 차례 전까지 화료하면 일발(1판)이 붙어요.' : `${J(NAMES[p], '이')} 리치했어요. 리치 선언 패와 그 전에 버린 패는 그 사람에게 론당하지 않는 안전한 패(현물)예요. 손패 위 점을 참고하세요.`, true);
       render();
     }
-    p = (p + 1) % 4;
+    // 울음
+    const call = await resolveCalls(p, id);
+    if (call) { p = call.q; mode = call.mode; pending = call.drawn || null; forbid = call.forbid || null; render(); continue; }
+    p = (p + 1) % 4; mode = 'draw';
   }
 }
 
@@ -927,9 +1249,10 @@ function payDelta(score, winner, from, tsumo) {
   d[winner] += G.kyotaku * 1000;
   return d;
 }
-async function win(p, winId, tsumo, from) {
-  const R = G.round; R.over = true; R.reveal = true; R.turn = -1;
-  const res = tryWin(p, winId, tsumo);
+async function win(p, winId, tsumo, from, extra) {
+  const R = G.round;
+  const res = tryWin(p, winId, tsumo, extra);
+  R.over = true; R.reveal = true; R.turn = -1;
   const d = payDelta(res.score, p, from, tsumo);
   G.scores = G.scores.map((s, i) => s + d[i]);
   const pts = res.score.total;
@@ -942,7 +1265,7 @@ async function win(p, winId, tsumo, from) {
 }
 async function ryuukyoku() {
   const R = G.round; R.over = true; R.reveal = true; R.turn = -1;
-  const ten = R.players.map((P, i) => SH.shanten(counts(P.hand)) === 0);
+  const ten = R.players.map((P, i) => SH.shanten(counts(P.hand), P.melds.length) === 0);
   const nt = ten.filter(Boolean).length, d = [0, 0, 0, 0];
   if (nt > 0 && nt < 4) for (let i = 0; i < 4; i++) d[i] = ten[i] ? 3000 / nt : -3000 / (4 - nt);
   G.scores = G.scores.map((s, i) => s + d[i]);
@@ -972,7 +1295,7 @@ async function showResult(o) {
     const P = R.players[o.p];
     const ids = o.tsumo ? P.hand.filter(i => i !== o.winId) : P.hand.slice();
     sortIds(ids);
-    const hand = `<div class="rhand">${ids.map(i => tileFor(i).outerHTML).join('')}${tileFor(o.winId, { cls: 'win' }).outerHTML}</div>`;
+    const hand = `<div class="rhand">${ids.map(i => tileFor(i).outerHTML).join('')}${tileFor(o.winId, { cls: 'win' }).outerHTML}${P.melds.length ? meldsEl(o.p, 'mlds rm').outerHTML : ''}</div>`;
     const yaku = o.res.yaku.map(y => `<tr><td>${y[0]}</td><td>${typeof y[1] === 'number' ? y[1] + '판' : y[1]}</td></tr>`).join('');
     const ura = P.riichi ? `<div style="font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:4px;margin-top:6px">뒷도라 표시 ${R.uraInd.map(i => tileFor(i).outerHTML.replace('class="tl"', 'class="tl" style="width:20px"')).join('')}</div>` : '';
     h = `<h2>${NAMES[o.p]} ${o.tsumo ? '쯔모' : '론'}${o.from != null ? ` <span style="font-size:14px;color:var(--dim)">← ${NAMES[o.from]}</span>` : ''}</h2>${hand}${ura}
@@ -985,9 +1308,9 @@ async function showResult(o) {
     }
   } else {
     h = `<h2>유국</h2><div style="font-size:13.5px;color:var(--dim)">패가 다 떨어졌어요. 텐파이인 사람이 노텐인 사람에게서 모두 3,000점을 나눠 받아요.</div>`;
-    [0, 1, 2, 3].forEach(i => { h += `<div style="margin-top:8px;font-size:13px">${NAMES[i]} · ${o.ten[i] ? '<b style="color:var(--ok)">텐파이</b>' : '노텐'}</div>`; if (o.ten[i]) h += `<div class="rhand">${sortIds(R.players[i].hand.slice()).map(x => tileFor(x).outerHTML).join('')}</div>`; });
+    [0, 1, 2, 3].forEach(i => { h += `<div style="margin-top:8px;font-size:13px">${NAMES[i]} · ${o.ten[i] ? '<b style="color:var(--ok)">텐파이</b>' : '노텐'}</div>`; if (o.ten[i]) h += `<div class="rhand">${sortIds(R.players[i].hand.slice()).map(x => tileFor(x).outerHTML).join('')}${R.players[i].melds.length ? meldsEl(i, 'mlds rm').outerHTML : ''}</div>`; });
   }
-  if (o.type === 'win') { const others = [0, 1, 2, 3].filter(i => i !== o.p); h += `<div class="lbl">다른 사람 손패</div>` + others.map(i => `<div style="font-size:12.5px;color:var(--dim)">${NAMES[i]}</div><div class="rhand">${sortIds(R.players[i].hand.slice()).map(x => tileFor(x).outerHTML).join('')}</div>`).join(''); }
+  if (o.type === 'win') { const others = [0, 1, 2, 3].filter(i => i !== o.p); h += `<div class="lbl">다른 사람 손패</div>` + others.map(i => `<div style="font-size:12.5px;color:var(--dim)">${NAMES[i]}</div><div class="rhand">${sortIds(R.players[i].hand.slice()).map(x => tileFor(x).outerHTML).join('')}${R.players[i].melds.length ? meldsEl(i, 'mlds rm').outerHTML : ''}</div>`).join(''); }
   h += `<div class="deltas">${[0, 1, 2, 3].map(i => `<div>${NAMES[i]}<br><b>${fmt(G.scores[i])}</b> ${o.d[i] ? `<span class="${o.d[i] > 0 ? 'up' : 'dn'}">${o.d[i] > 0 ? '+' : ''}${fmt(Math.round(o.d[i]))}</span>` : ''}</div>`).join('')}</div>`;
   h += `<button class="big" id="nextBtn">확인</button>`;
   openSheet(h);
@@ -1007,7 +1330,7 @@ function openSettings(first) {
       <div class="lbl">봇 속도</div><div class="seg" id="sSpd"><button data-v="fast">빠르게</button><button data-v="normal">보통</button><button data-v="slow">천천히</button></div>
       <div class="sw"><div>적도라<small>빨간 5 (5만·5통·5삭 한 장씩), 1장마다 1판</small></div><input type="checkbox" id="sRed"></div>
       <div class="sw"><div>학습 모드<small>추천 버릴 패, 유효패, 대기, 안전패 표시와 해설</small></div><input type="checkbox" id="sLearn"></div>
-      <div style="font-size:12px;color:var(--faint);margin-top:8px">규칙: 작혼 기준 · 4인 · 25,000점 시작 · 쿠이탕 인정 · 2배 역만 인정 · 지금은 치·퐁·깡 없이 진행해요.</div>
+      <div style="font-size:12px;color:var(--faint);margin-top:8px">규칙: 작혼 기준 · 4인 · 25,000점 시작 · 쿠이탕 인정 · 2배 역만 인정 </div>
       <button class="big" id="sGo">${first ? '시작하기' : G && !G.over ? '닫기' : '시작하기'}</button>
       ${!first && G && !G.over ? '<button class="big" id="sNew" style="background:transparent;border:1px solid var(--line);color:var(--text)">새 게임 (지금 게임은 끝나요)</button>' : ''}`);
     const seg = (id, val, cb) => $(id).querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === val); b.onclick = () => { cb(b.dataset.v); draw(); }; });
