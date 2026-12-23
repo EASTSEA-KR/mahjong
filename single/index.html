@@ -122,6 +122,20 @@ table.kv td:last-child{text-align:right;color:var(--gold2);white-space:nowrap}
 .hide{display:none!important}
 @media (min-width:600px){:root{--rw:24px}}
 @media (min-height:900px){:root{--rw:24px}}
+
+/* ===== EASTSEA 도구 공통 UI 규칙 (마작 테마) =====
+   고르는 버튼은 고른 쪽을 금색으로 채우고, 켜기·끄기는 스위치, 접는 칸은 오른쪽 ▾·▴ 표시 */
+.seg button.on,.chips.tog button.on{background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700;box-shadow:none}
+.seg button.on+button,.seg button+button.on{border-left-color:var(--gold)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:#0d1712;border:1px solid var(--line);position:relative;cursor:pointer;flex-shrink:0;margin:0;transition:background .15s,border-color .15s;vertical-align:middle}
+input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:left .15s,background .15s}
+input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+input[type=checkbox]:checked::before{left:22px;background:#fff8e8}
+input[type=checkbox]:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+details.about>summary,details.rules>summary{list-style:none;display:flex;align-items:center;gap:6px}
+details.about>summary::-webkit-details-marker,details.rules>summary::-webkit-details-marker{display:none}
+details.about>summary::after,details.rules>summary::after{content:"▾";margin-left:auto;color:var(--faint);font-family:'Noto Sans KR',sans-serif;font-size:13px}
+details.about[open]>summary::after,details.rules[open]>summary::after{content:"▴"}
 </style>
 <!-- seo:start -->
 <meta property="og:type" content="website">
@@ -152,10 +166,10 @@ table.kv td:last-child{text-align:right;color:var(--gold2);white-space:nowrap}
   <section class="logwrap"><div class="lgh">중계 · 해설</div><div class="log" id="log"></div></section>
   <section id="coach"></section>
   <details class="about">
-    <summary>이 게임에 대해</summary>
+    <summary>이 도구에 대해</summary>
     <p>봇 3명과 리치 마작을 치는 연습용 게임이에요. <b>학습 모드</b>를 켜면 내 차례마다 버릴 패 추천과 그 이유(텐파이까지 남은 단계, 유효패 장수), 리치를 걸지, 상대가 리치했을 때 어떤 패가 안전한지를 알려 줘요. 규칙은 작혼 기준(쿠이탕 인정, 적도라 선택)이에요.</p>
     <p>치·퐁·깡(울음)도 할 수 있고, 학습 모드에서는 울 수 있을 때마다 울면 얼마나 빨라지는지, 울고 나서 남는 역이 있는지를 비교해 울지 말지 알려 줘요. 더 자세한 수비 해설은 다음 단계에서 추가할 예정이에요. 역과 점수는 <a href="https://eastsea-kr.github.io/guides/mahjong/yaku.html">역 정리</a>, <a href="https://eastsea-kr.github.io/guides/mahjong/scoring.html">점수 계산</a>, 샹텐과 유효패는 <a href="https://eastsea-kr.github.io/guides/mahjong/shanten.html">샹텐 가이드</a>를 참고하세요. 실제 대국의 손패는 <a href="https://eastsea-kr.github.io/mahjong/">손패 분석기</a>, 점수 계산은 <a href="https://eastsea-kr.github.io/mahjong/score/">점수 계산기</a>에서 할 수 있어요.</p>
-    <p style="font-size:12px;color:var(--faint)">학습·오락용이며 실제 금전이 오가는 게임에 쓰지 마세요. · <a href="https://eastsea-kr.github.io/">EASTSEA 웹 도구 모음</a></p>
+    <p style="font-size:12px;color:var(--faint);text-align:center"><a href="https://eastsea-kr.github.io/">EASTSEA 웹 도구 모음</a> · <a href="https://eastsea-kr.github.io/guides/mahjong/">마작 가이드</a> · <a href="https://eastsea-kr.github.io/privacy.html">개인정보처리방침</a><br>학습·참고용 도구이며 실제 금전이 오가는 게임에 쓰지 마세요.</p>
   </details>
   <div class="me">
     <div class="acts" id="acts"></div>
