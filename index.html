@@ -131,7 +131,7 @@
   .switch-sub{ font-size:11.5px; color: var(--text-faint); margin-top:2px; }
   .switch{ width:46px; height:26px; border-radius:20px; background:#0d1712; border:1px solid var(--line); position:relative; cursor:pointer; flex-shrink:0; }
   .switch .knob{ width:20px; height:20px; border-radius:50%; background: var(--text-dim); position:absolute; top:2px; left:2px; transition: all .15s ease; }
-  .switch.on{ background: var(--red); border-color: var(--red); }
+  .switch.on{ background: var(--gold); border-color: var(--gold); }
   .switch.on .knob{ left: 22px; background: var(--ivory); }
 
   .seg{ display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
@@ -277,6 +277,12 @@
   .about-tool ol,.about-tool ul{margin:6px 0; padding-left:20px;}
   .about-tool li{margin:4px 0;}
   .about-tool b{color:var(--text);}
+
+  /* ===== EASTSEA 도구 공통 UI 규칙 (마작 테마): 켜기·끄기는 스위치 ===== */
+  input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:#0d1712;border:1px solid var(--line);position:relative;cursor:pointer;flex-shrink:0;margin:0 6px 0 0;transition:background .15s,border-color .15s;vertical-align:middle}
+  input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--text-dim);transition:left .15s,background .15s}
+  input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+  input[type=checkbox]:checked::before{left:22px;background:var(--ivory)}
 </style>
 <!-- seo:start -->
 <meta property="og:type" content="website">
@@ -823,6 +829,8 @@ const MJ = (() => {
   </details>
 
     <footer>
+    <a href="https://eastsea-kr.github.io/" style="color:var(--text-dim);">EASTSEA 웹 도구 모음</a> · <a href="https://eastsea-kr.github.io/guides/mahjong/" style="color:var(--text-dim);">마작 가이드</a> · <a href="https://eastsea-kr.github.io/privacy.html" style="color:var(--text-dim);">개인정보처리방침</a><br>
+    학습·참고용 도구이며 실제 금전이 오가는 게임에 쓰지 마세요.<br><br>
     이 도구는 참고용 보조 계산기예요. 울음 구역(치·퐁·깡으로 뺀 패)은 아직 사진으로 자동 인식되지 않아서, 멘젠 여부·깡 개수는 직접 입력해주셔야 해요. 일발·천화·지화 등 사진만으로 알 수 없는 상황역도 직접 토글해주세요. 실제 판정은 함께하는 분들과 확인해주세요.<br><br>
     패 인식 모델은 <a href="https://universe.roboflow.com/personal-ef39c/mahjong-tiles-model" target="_blank" style="color:var(--text-faint);">Mahjong Tiles Model (Roboflow Universe, CC BY 4.0)</a> 데이터셋으로 학습했어요.
   </footer>
