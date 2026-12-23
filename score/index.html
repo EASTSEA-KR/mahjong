@@ -132,6 +132,20 @@ footer{color:var(--faint);font-size:12px;text-align:center;margin:20px 0 0;line-
 .hide{display:none!important}
 @media (min-width:560px){:root{--tw:34px}.players{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:360px){:root{--tw:26px}.tabs button{font-size:12.5px}}
+
+/* ===== EASTSEA 도구 공통 UI 규칙 (마작 테마) =====
+   고르는 버튼은 고른 쪽을 금색으로 채우고, 켜기·끄기는 스위치, 접는 칸은 오른쪽 ▾·▴ 표시 */
+.seg button.on,.chips.tog button.on{background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700;box-shadow:none}
+.seg button.on+button,.seg button+button.on{border-left-color:var(--gold)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:#0d1712;border:1px solid var(--line);position:relative;cursor:pointer;flex-shrink:0;margin:0;transition:background .15s,border-color .15s;vertical-align:middle}
+input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:left .15s,background .15s}
+input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+input[type=checkbox]:checked::before{left:22px;background:#fff8e8}
+input[type=checkbox]:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+details.about>summary,details.rules>summary{list-style:none;display:flex;align-items:center;gap:6px}
+details.about>summary::-webkit-details-marker,details.rules>summary::-webkit-details-marker{display:none}
+details.about>summary::after,details.rules>summary::after{content:"▾";margin-left:auto;color:var(--faint);font-family:'Noto Sans KR',sans-serif;font-size:13px}
+details.about[open]>summary::after,details.rules[open]>summary::after{content:"▴"}
 </style>
 <!-- seo:start -->
 <meta property="og:type" content="website">
