@@ -55,6 +55,8 @@ html,body{height:100%;overflow:hidden}
 .tl{display:inline-block;aspect-ratio:3/4;flex:0 0 auto;position:relative;user-select:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.35))}
 .tl svg{display:block;width:100%;height:100%}
 .tl.safe::after{content:'';position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ok)}
+/* 위험도 점: 초록 안전 · 없음 비교적 안전 · 노랑 주의 · 빨강 위험 */
+.tl.warn::after{content:'';position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--gold2)}
 .tl.danger::after{content:'';position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--red2)}
 .tl.rec{box-shadow:0 0 0 2px var(--gold2);border-radius:4px}
 /* 내 손패 */
@@ -88,7 +90,7 @@ html,body{height:100%;overflow:hidden}
 .coach .row:first-of-type{border-top:0}
 .coach .row .tl{width:24px}
 .coach .tag{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--line)}
-.coach .tag.s{color:var(--ok);border-color:var(--ok)} .coach .tag.d{color:var(--red2);border-color:var(--red2)}
+.coach .tag.s{color:var(--ok);border-color:var(--ok)} .coach .tag.d{color:var(--red2);border-color:var(--red2)} .coach .tag.w{color:var(--gold2);border-color:var(--gold2)}
 .coach .tip{color:var(--dim);font-size:12.5px}
 .log{flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--dim);line-height:1.65;min-height:0;overflow:auto}
 .log b{color:var(--text)} .log .c{color:var(--gold2)}
@@ -168,7 +170,7 @@ details.about[open]>summary::after,details.rules[open]>summary::after{content:"�
   <details class="about">
     <summary>이 도구에 대해</summary>
     <p>봇 3명과 리치 마작을 치는 연습용 게임이에요. <b>학습 모드</b>를 켜면 내 차례마다 버릴 패 추천과 그 이유(텐파이까지 남은 단계, 유효패 장수), 리치를 걸지, 상대가 리치했을 때 어떤 패가 안전한지를 알려 줘요. 규칙은 작혼 기준(쿠이탕 인정, 적도라 선택)이에요.</p>
-    <p>치·퐁·깡(울음)도 할 수 있고, 학습 모드에서는 울 수 있을 때마다 울면 얼마나 빨라지는지, 울고 나서 남는 역이 있는지를 비교해 울지 말지 알려 줘요. 더 자세한 수비 해설은 다음 단계에서 추가할 예정이에요. 역과 점수는 <a href="https://eastsea-kr.github.io/guides/mahjong/yaku.html">역 정리</a>, <a href="https://eastsea-kr.github.io/guides/mahjong/scoring.html">점수 계산</a>, 샹텐과 유효패는 <a href="https://eastsea-kr.github.io/guides/mahjong/shanten.html">샹텐 가이드</a>를 참고하세요. 실제 대국의 손패는 <a href="https://eastsea-kr.github.io/mahjong/">손패 분석기</a>, 점수 계산은 <a href="https://eastsea-kr.github.io/mahjong/score/">점수 계산기</a>에서 할 수 있어요.</p>
+    <p>치·퐁·깡(울음)도 할 수 있고, 학습 모드에서는 울 수 있을 때마다 울면 얼마나 빨라지는지, 울고 나서 남는 역이 있는지를 비교해 울지 말지 알려 줘요. 상대가 리치하거나 세 번 울면 손패 위 점으로 위험도(초록 안전 · 노랑 주의 · 빨강 위험)를 보여 주고, 현물 · 리치 뒤 통과한 패 · 스지 · 벽(노찬스) · 원찬스로 왜 안전한지 설명해요. 텐파이까지의 거리와 버릴 패의 위험도를 따져 밀지 접을지도 알려 주고, 봇들도 같은 기준으로 수비해요. 역과 점수는 <a href="https://eastsea-kr.github.io/guides/mahjong/yaku.html">역 정리</a>, <a href="https://eastsea-kr.github.io/guides/mahjong/scoring.html">점수 계산</a>, 샹텐과 유효패는 <a href="https://eastsea-kr.github.io/guides/mahjong/shanten.html">샹텐 가이드</a>를 참고하세요. 실제 대국의 손패는 <a href="https://eastsea-kr.github.io/mahjong/">손패 분석기</a>, 점수 계산은 <a href="https://eastsea-kr.github.io/mahjong/score/">점수 계산기</a>에서 할 수 있어요.</p>
     <p style="font-size:12px;color:var(--faint);text-align:center"><a href="https://eastsea-kr.github.io/">EASTSEA 웹 도구 모음</a> · <a href="https://eastsea-kr.github.io/guides/mahjong/">마작 가이드</a> · <a href="https://eastsea-kr.github.io/privacy.html">개인정보처리방침</a><br>학습·참고용 도구이며 실제 금전이 오가는 게임에 쓰지 마세요.</p>
   </details>
   <div class="me">
@@ -682,31 +684,76 @@ function isFuriten(p) {
   return w.some(k => P.river.some(r => kind(r.id) === k));
 }
 
-/* ===== 위험도 (상대 리치 기준, 간단 판정) ===== */
-function safety(p, k) {
-  // 0: 현물(안전), 1: 비교적 안전(스지·보이는 자패), 2: 위험
-  const R = G.round; let worst = -1, why = '';
+/* ===== 위험도: 리치나 울음 3번인 상대를 기준으로 0(안전)~100(위험) =====
+   현물 → 리치 뒤 통과한 패 → 자패 남은 장수 → 스지·카베(벽)로 양면 대기가 막혔는지 → 남은 간짱·샤보·단기 가능성 순서로 따져요 */
+function threats(p) {
+  const R = G.round, out = [];
   R.players.forEach((q, i) => {
-    if (i === p || !q.riichi) return;
-    let lv = 2, w = '';
-    if (q.river.some(r => kind(r.id) === k)) { lv = 0; w = '현물'; }
-    else if (k >= 27) {
-      const seenN = visibleCounts(p)[k];
-      if (seenN >= 3) { lv = 0; w = '남은 장수가 없는 자패'; } else if (seenN >= 2) { lv = 1; w = '2장 이상 보인 자패'; } else { lv = 2; w = '자패'; }
-    } else {
-      const r = k % 9, base = k - r;
-      const sujiOk = (x) => q.river.some(t => kind(t.id) === base + x);
-      let suji = false;
-      if (r === 0) suji = sujiOk(3); else if (r === 8) suji = sujiOk(5);
-      else if (r === 1) suji = sujiOk(4); else if (r === 7) suji = sujiOk(4);
-      else if (r === 2) suji = sujiOk(5); else if (r === 6) suji = sujiOk(3);
-      else suji = sujiOk(r - 3) && sujiOk(r + 3);
-      if (suji) { lv = 1; w = '스지'; } else { lv = 2; w = (r === 0 || r === 8) ? '끝패지만 스지 아님' : '무스지'; }
-    }
-    if (lv > worst) { worst = lv; why = w; }
+    if (i === p) return;
+    if (q.riichi) out.push({ i, w: 1, label: '리치' });
+    else if (q.melds.filter(m => m.type !== 'ankan').length >= 3) out.push({ i, w: .6, label: '울음 3번' });
   });
-  return worst < 0 ? null : { lv: worst, why };
+  return out;
 }
+function dangerVs(p, q, k, vis) {
+  const R = G.round, Q = R.players[q];
+  if (Q.river.some(r => kind(r.id) === k)) return { score: 0, why: '현물' };
+  if (Q.riichi && Q.riichiIdx >= 0) {
+    const rs = Q.river[Q.riichiIdx].seq || 0;
+    if (R.players.some((o, j) => j !== q && o.river.some(r => kind(r.id) === k && (r.seq || 0) > rs))) return { score: 3, why: '리치 뒤 통과한 패' };
+  }
+  const dora = R.doraInd.some(d => nextDora(kind(d)) === k);
+  if (k >= 27) {
+    const n = vis[k];
+    const r = n >= 3 ? { score: 2, why: '남은 장수가 없는 자패' } : n === 2 ? { score: 12, why: '2장 보인 자패 (단기만 남음)' } : n === 1 ? { score: 30, why: '1장 보인 자패' } : { score: 45, why: '하나도 안 보인 자패' };
+    if (dora && r.score > 5) { r.score += 10; r.why += ' · 도라'; }
+    return r;
+  }
+  const rk = k % 9, base = k - rk, inR = x => Q.river.some(t => kind(t.id) === base + x);
+  const wall = x => x >= 0 && x <= 8 && vis[base + x] >= 4;     /* 4장 다 보임 */
+  const one = x => x >= 0 && x <= 8 && vis[base + x] === 3;     /* 3장 보임 */
+  // 양면 대기로 이 패를 기다리는 두 경우: 아래쪽 (k-2,k-1) / 위쪽 (k+1,k+2)
+  const lowExists = rk >= 2, highExists = rk <= 6;
+  const lowSuji = lowExists && rk >= 3 && inR(rk - 3), highSuji = highExists && rk <= 5 && inR(rk + 3);
+  /* 아래쪽 대기 (k-2,k-1)는 k-3이 버려졌으면 후리텐(스지), 다만 1·2 쪽 끝이면 (1,2)는 3만 기다림(펜짱) */
+  const lowSafe = !lowExists || lowSuji || wall(rk - 1) || wall(rk - 2);
+  const highSafe = !highExists || highSuji || wall(rk + 1) || wall(rk + 2);
+  const lowWall = lowExists && !lowSuji && (wall(rk - 1) || wall(rk - 2)), highWall = highExists && !highSuji && (wall(rk + 1) || wall(rk + 2));
+  const lowOne = lowExists && !lowSafe && (one(rk - 1) || one(rk - 2)), highOne = highExists && !highSafe && (one(rk + 1) || one(rk + 2));
+  let score, why;
+  const term = rk === 0 || rk === 8, near = rk === 1 || rk === 7;
+  const both = lowExists && highExists, oneSideOpen = both && (lowSafe !== highSafe);
+  if (lowSafe && highSafe) {
+    // 양면은 없고 간짱·펜짱·샤보·단기만 남아요
+    score = term ? 12 : near ? 22 : 28;
+    if (vis[k] >= 3) score -= 8;
+    const ws = [];
+    if (lowSuji || highSuji) ws.push(lowSuji && highSuji ? '양쪽 스지(나카스지)' : '스지');
+    if (lowWall || highWall) ws.push('노찬스(벽)');
+    why = ws.join(' · ') || '양면 대기 불가';
+  } else if (oneSideOpen) {
+    score = 55; why = (lowSuji || highSuji) ? '한쪽만 스지' : (lowWall || highWall) ? '한쪽만 벽' : '한쪽만 막힘';
+    if (lowOne || highOne) { score -= 10; why += ' · 원찬스'; }
+  } else {
+    score = term ? 60 : near ? 75 : rk === 2 || rk === 6 ? 85 : 100;
+    why = term ? '끝패지만 스지 아님' : '무스지';
+    if (lowOne && highOne) { score -= 25; why += ' · 원찬스'; } else if (lowOne || highOne) { score -= 12; why += ' · 한쪽 원찬스'; }
+  }
+  if (dora && score > 5) { score = Math.min(100, score + 10); why += ' · 도라'; }
+  return { score, why };
+}
+function safety(p, k) {
+  const T = threats(p); if (!T.length) return null;
+  const vis = visibleCounts(p); let best = null;
+  T.forEach(t => {
+    const d = dangerVs(p, t.i, k, vis), sc = d.score * t.w;
+    if (!best || sc > best.score) best = { score: Math.round(sc), why: d.why, vs: t.i, label: t.label };
+  });
+  best.lv = best.score <= 5 ? 0 : best.score <= 30 ? 1 : best.score <= 60 ? 2 : 3;
+  return best;
+}
+const SAFE_NAME = ['안전', '비교적 안전', '주의', '위험'];
+const sScore = (p, k) => (safety(p, k) || { score: 0 }).score;
 
 /* ===== 울음 (치·퐁·깡) ===== */
 // 울었을 때 남는 역: certain(확정) / possible(가능성)
@@ -938,7 +985,7 @@ let selected = null, coachData = null;
 function renderHand() {
   const R = G.round, P = R.players[0], h = $('#hand'); h.innerHTML = '';
   const myTurn = UI.mode === 'discard';
-  const recId = CFG.learn && coachData && coachData.list[0] ? coachData.list[0] : null;
+  const recId = CFG.learn && coachData ? (coachData.def && coachData.def.fold ? coachData.def.safest : coachData.list[0]) || null : null;
   const drawn = R.drawnId != null && R.turn === 0 ? R.drawnId : null;
   const ids = P.hand.filter(id => id !== drawn);
   sortIds(ids);
@@ -951,7 +998,7 @@ function renderHand() {
     if (UI.riichiSel && !UI.riichiOk.has(id)) cls += ' dis';
     if (forbid && forbid.has(kind(id))) cls += ' dis';
     if (CFG.learn && myTurn && recId && kind(recId.id) === kind(id) && isRed(recId.id) === isRed(id)) cls += ' rec';
-    if (CFG.learn) { const s = safety(0, kind(id)); if (s) cls += s.lv === 0 ? ' safe' : s.lv === 2 ? ' danger' : ''; }
+    if (CFG.learn) { const s = safety(0, kind(id)); if (s) cls += ['', ' safe', '', ' warn', ' danger'][s.lv + 1]; }
     h.appendChild(tileFor(id, { cls: cls.trim(), on: () => onTile(id) }));
   };
   ids.forEach(id => add(id, false));
@@ -1021,6 +1068,14 @@ function computeCoach(forbid) {
   const R = G.round;
   if (!CFG.learn || R.turn !== 0 || UI.mode !== 'discard') { coachData = null; return; }
   coachData = { list: evalDiscards(0, forbid) };
+  const L = coachData.list;
+  if (L.length && threats(0).length && !R.players[0].riichi) {
+    // 봇과 같은 기준(보통형)으로 밀지 접을지 판단해요
+    const b = L[0], d = sScore(0, b.k), sh = b.sh;
+    const fold = sh >= 2 ? true : sh === 1 ? d > 30 : d > 85 && b.eff < 4;
+    const safest = L.slice().sort((a, c) => sScore(0, a.k) - sScore(0, c.k) || a.sh - c.sh || c.eff - a.eff)[0];
+    coachData.def = { fold, safest, d, sh };
+  }
 }
 function computeCallCoach() {
   callCoach = null;
@@ -1052,21 +1107,28 @@ function renderCoach() {
     return;
   }
   if (UI.mode !== 'discard' || !coachData) {
-    const rch = R.players.map((q, i) => q.riichi && i ? NAMES[i] : null).filter(Boolean);
+    const T = threats(0), rch = T.map(t => NAMES[t.i] + (t.label === '리치' ? '' : '(울음 3번)'));
+    if (T.length && !R.over) {
+      const kinds = [...new Set(P.hand.map(kind))], sc = kinds.map(k => [k, safety(0, k)]).sort((a, b) => a[1].score - b[1].score);
+      const safeK = sc.filter(([, x]) => x.lv === 0).map(([k]) => kname(k)), warnK = sc.filter(([, x]) => x.lv === 3).map(([k]) => kname(k));
+      box.innerHTML = `<div class="coach"><h3>수비 안내</h3><div class="tip">${J(rch.join(', '), '이')} ${T.some(t => t.label === '리치') ? '리치 중' : '텐파이일 수 있어요'}. 손패 위 점은 위험도예요: <span style="color:var(--ok)">초록</span> 안전 · 점 없음 비교적 안전 · <span style="color:var(--gold2)">노랑</span> 주의 · <span style="color:var(--red2)">빨강</span> 위험.<br>지금 손패의 안전한 패: ${safeK.length ? safeK.join(', ') : '없음'}${warnK.length ? ` · 위험한 패: ${warnK.join(', ')}` : ''}<br>위험도는 <b>현물</b>(그 사람이 버린 패) → <b>리치 뒤 통과한 패</b> → <b>스지</b>(3칸 떨어진 패가 버려져 양면 대기가 막힘) → <b>벽·노찬스</b>(이웃 숫자가 4장 다 보여 양면이 불가능) → <b>원찬스</b>(3장 보임) 순서로 낮아져요.</div></div>`;
+      return;
+    }
     box.innerHTML = rch.length && !R.over ? `<div class="coach"><h3>수비 안내</h3><div class="tip">${J(rch.join(', '), '이')} 리치 중이에요. 손패 위의 <span style="color:var(--ok)">초록 점</span>은 현물·남은 장수가 없는 자패처럼 안전한 패, <span style="color:var(--red2)">빨간 점</span>은 위험한 패예요. 텐파이가 멀면 안전한 패부터 버리는 것(베타오리)도 좋은 선택이에요.</div></div>` : `<div class="coach"><h3>학습 모드</h3><div class="tip">${R.over ? '이번 국이 끝났어요.' : '다른 사람 차례예요.'} 내 차례가 되면 추천 버릴 패와 그 이유가, 상대가 버린 패를 울 수 있으면 울지 말지가 여기에 나와요.</div></div>`;
     return;
   }
   const L = coachData.list;
   const best = L[0];
   let h = `<div class="coach"><h3>학습 모드 · 추천 버릴 패</h3>`;
-  const rows = L.filter((c, i) => i < 3 || c.id === selected);
+  const DS = coachData.def && coachData.def.fold ? coachData.def.safest : null;
+  const rows = L.filter((c, i) => i < 3 || c.id === selected || (DS && c.id === DS.id));
   const seenIds = new Set();
   rows.forEach(c => {
     if (seenIds.has(c.id)) return; seenIds.add(c.id);
     const s = safety(0, c.k);
-    const tag = s ? `<span class="tag ${s.lv === 0 ? 's' : s.lv === 2 ? 'd' : ''}">${s.lv === 0 ? '안전' : s.lv === 1 ? '비교적 안전' : '위험'} · ${s.why}</span>` : '';
+    const tag = s ? `<span class="tag ${['s', '', 'w', 'd'][s.lv]}" title="${NAMES[s.vs]} 기준 위험도 ${s.score}">${SAFE_NAME[s.lv]} · ${s.why}</span>` : '';
     const waitTxt = c.sh === 0 ? ` · 대기 ${c.kinds.map(x => kname(x.k) + ' ' + x.left + '장').join(', ')}` : ` · 유효패 ${c.kinds.length}종 ${c.eff}장`;
-    h += `<div class="row">${tileFor(c.id).outerHTML}<div><b>${tname(c.id)}</b> ${c === best ? '<span class="tag">추천</span>' : ''} ${c.id === selected ? '<span class="tag">선택</span>' : ''} ${tag}<div class="tip">${shTxt(c.sh)}${waitTxt}</div></div></div>`;
+    h += `<div class="row">${tileFor(c.id).outerHTML}<div><b>${tname(c.id)}</b> ${c === best ? `<span class="tag">${DS && DS.id !== best.id ? '공격 추천' : '추천'}</span>` : ''}${DS && c.id === DS.id && DS.id !== best.id ? '<span class="tag s">수비 추천</span>' : ''} ${c.id === selected ? '<span class="tag">선택</span>' : ''} ${tag}<div class="tip">${shTxt(c.sh)}${waitTxt}</div></div></div>`;
   });
   const tips = [];
   if (UI.opts.kans && UI.opts.kans.length) tips.push(`깡을 하면 영상패를 한 장 더 뽑고 도라가 하나 늘어나요. 다만 ${UI.opts.kans[0].type === 'ankan' ? '안깡은 멘젠이 유지되지만' : '가깡은'} 상대에게도 도라가 늘어나요.`);
@@ -1082,10 +1144,12 @@ function renderCoach() {
     const second = L[1];
     if (second && second.sh === best.sh && best.eff - second.eff >= 4) tips.push(`2위(${tname(second.id)})보다 유효패가 ${best.eff - second.eff}장 많아요.`);
   }
-  const rch = R.players.map((q, i) => q.riichi && i ? NAMES[i] : null).filter(Boolean);
-  if (rch.length && best) {
-    const safeBest = L.slice().sort((a, b) => (safety(0, a.k) || { lv: 3 }).lv - (safety(0, b.k) || { lv: 3 }).lv || a.sh - b.sh || b.eff - a.eff)[0];
-    tips.push(`${rch.join(', ')} 리치 중. 내가 ${best.sh >= 2 ? '텐파이에서 멀어서' : '텐파이에 가깝지만'} ${best.sh >= 2 ? `안전한 패(${tname(safeBest.id)})를 먼저 버리는 수비도 생각해 보세요.` : '위험한 패를 버릴 땐 내 점수와 상대 점수를 함께 따져 보세요.'}`);
+  const rch = threats(0).map(t => NAMES[t.i] + (t.label === '리치' ? ' 리치' : ' 울음 3번'));
+  if (rch.length && best && coachData.def) {
+    const D = coachData.def, sb = D.safest, ss = safety(0, sb.k);
+    if (D.fold && sb.id !== best.id) tips.push(`<b>수비 추천: ${tname(sb.id)}</b> (${SAFE_NAME[ss.lv]} · ${ss.why}). ${rch.join(', ')} 상황에서 ${D.sh >= 2 ? '텐파이까지 멀어서' : '이샹텐인데 공격 패가 위험해서'} 화료를 노리기보다 방총을 피하는 게 이득이에요. 안전한 패가 떨어지면 스지·벽 순서로 골라요.`);
+    else if (!D.fold && D.d > 30) tips.push(`${rch.join(', ')} 상황이지만 ${D.sh === 0 ? '텐파이라서' : '텐파이에 가까워서'} 위험을 감수하고 밀어도 되는 장면이에요. 대기가 나쁘거나 점수가 낮으면 접는 것도 방법이에요.`);
+    else if (!D.fold) tips.push(`${rch.join(', ')} 상황이지만 추천 패가 비교적 안전해서 그대로 진행해도 돼요.`);
   }
   if (tips.length) h += `<div class="tip" style="margin-top:6px">💡 ${tips.join('<br>💡 ')}</div>`;
   box.innerHTML = h + '</div>';
@@ -1119,7 +1183,7 @@ async function humanTurn(drawn, forbid) {
 function botTurn(p, drawn, forbid) {
   const R = G.round, P = R.players[p];
   if (drawn != null && tryWin(p, drawn, true)) return { type: 'tsumo' };
-  const others = R.players.some((q, i) => i !== p && q.riichi);
+  const others = threats(p).length > 0;
   const style = STYLE[p];
   if (drawn != null) {
     const sh0 = SH.shanten(counts(P.hand.filter(x => x !== drawn)), P.melds.length);
@@ -1137,9 +1201,10 @@ function botTurn(p, drawn, forbid) {
   if (!list.length) return { type: 'discard', id: P.hand[P.hand.length - 1] };
   let choice = list[0];
   if (others) {
-    const sh = list[0].sh;
-    const foldAt = style === 'defense' ? 1 : style === 'speed' ? 3 : 2;
-    if (sh >= foldAt) choice = list.slice().sort((a, b) => (safety(p, a.k) || { lv: 3 }).lv - (safety(p, b.k) || { lv: 3 }).lv || a.sh - b.sh || b.eff - a.eff)[0];
+    // 밀지 접을지: 텐파이에서 멀수록, 버릴 패가 위험할수록 접어요 (속공형은 덜, 수비형은 더 접음)
+    const sh = list[0].sh, d = sScore(p, list[0].k), dd = style === 'defense' ? -15 : style === 'speed' ? 20 : 0;
+    const fold = sh >= 2 ? (style !== 'speed' || d > 30 + dd) : sh === 1 ? d > 30 + dd : d > 85 + dd && list[0].eff < 4;
+    if (fold) choice = list.slice().sort((a, b) => sScore(p, a.k) - sScore(p, b.k) || a.sh - b.sh || b.eff - a.eff)[0];
   }
   let riichi = false;
   if (choice.sh === 0 && canRiichi(p) && choice.eff > 0) {
@@ -1224,7 +1289,7 @@ async function playRound() {
     const tg = id === R.drawnId;
     R.drawnId = null; P.rinshanNow = false;
     const declaring = act.riichi && !P.riichi;
-    P.river.push({ id, tg });
+    R.seq = (R.seq || 0) + 1; P.river.push({ id, tg, seq: R.seq });
     if (declaring) P.riichiIdx = P.river.length - 1;
     P.discards++; R.discards++;
     if (P.ippatsu && !declaring) P.ippatsu = false;
